@@ -6,7 +6,7 @@
 <title>ЕГЭ-трекер</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0e1014;color:#e8eaf0}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0e1014;color:#e8eaf0;overflow-x:hidden}
 body::before{content:"";position:fixed;inset:0;background:radial-gradient(600px 300px at 10% -10%,#3b2f7a55,transparent),radial-gradient(600px 300px at 110% 0,#0ea5e933,transparent);pointer-events:none;z-index:0}
 header,nav,main{position:relative;z-index:1}
 header{padding:18px 16px 4px;max-width:960px;margin:0 auto;display:flex;align-items:baseline;gap:10px}
@@ -16,7 +16,7 @@ nav{display:flex;gap:6px;padding:10px 16px;max-width:960px;margin:0 auto;flex-wr
 .tab{background:#171a21;border:1px solid #252a34;color:#aeb4c2;padding:8px 12px;border-radius:999px;font-size:13px;cursor:pointer;transition:.15s;min-height:36px;white-space:nowrap}
 .tab:hover{color:#e8eaf0}
 .tab.active{background:#7c5cff;border-color:#7c5cff;color:#fff;box-shadow:0 4px 18px #7c5cff55}
-main{max-width:960px;margin:0 auto;padding:8px 16px 90px}
+main{max-width:960px;margin:0 auto;padding:8px 16px 260px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
 .card{background:#171a21;border:1px solid #232833;border-radius:16px;padding:16px}
 .center{text-align:center}
@@ -80,17 +80,9 @@ details summary{cursor:pointer;list-style:none;color:#aeb4c2;font-size:13px;padd
 details summary::-webkit-details-marker{display:none}
 details summary::before{content:'▸ ';color:#7c5cff}
 details[open] summary::before{content:'▾ '}
-.weak-sub{margin-top:10px}
-.weak-row{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px;border-bottom:1px solid #20252f}
+.weak-row{display:flex;align-items:center;gap:8px;padding:8px 0;font-size:14px;border-bottom:1px solid #20252f}
 .weak-row:last-child{border-bottom:0}
-.weak-num{font-weight:700;color:#a78bfa;min-width:44px}
-.te-line{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
-.skel-box{background:linear-gradient(180deg,#171a21 0%,#1a1424 100%);border:1px solid #2a2340;border-radius:20px;padding:16px;display:flex;gap:14px;align-items:center;margin-bottom:12px}
-.skel-box .bubble{flex:1;background:#0e1014;border:1px solid #2a2340;border-radius:14px;padding:12px 14px;font-size:14px;position:relative;line-height:1.45}
-.skel-box .bubble::before{content:"";position:absolute;left:-8px;top:50%;transform:translateY(-50%);width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-right:8px solid #2a2340}
-.skel-box .skel-svg{flex:0 0 auto;width:110px}
-.skel-line-small{background:linear-gradient(180deg,#171a21 0%,#1a1424 100%);border:1px solid #2a2340;border-radius:14px;padding:10px 14px;font-size:13px;color:#c4cad8;margin-bottom:12px;font-style:italic;position:relative}
-.skel-line-small::before{content:"💀 ";font-style:normal}
+.weak-num{font-weight:700;color:#a78bfa;min-width:60px}
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:2000;padding:16px;overflow-y:auto}
 .modal{background:#171a21;border:1px solid #232833;border-radius:16px;padding:16px;max-width:440px;width:100%;max-height:90vh;overflow-y:auto}
 .modal h3{margin:0 0 12px;font-size:18px}
@@ -103,18 +95,57 @@ details[open] summary::before{content:'▾ '}
 .wrap-title{background:#171a21;border:1px solid #232833;border-radius:16px;padding:16px;text-align:center;margin-bottom:12px}
 .wrap-title .tt{font-size:11px;text-transform:uppercase;letter-spacing:.15em;color:#7b8394;margin-bottom:6px}
 .wrap-title .tn{font-size:22px;font-weight:700;background:linear-gradient(90deg,#4ade80,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.mood-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.mood-btn{background:#1e2230;border:1px solid #2a3140;border-radius:10px;padding:8px 10px;font-size:20px;cursor:pointer;min-height:44px;min-width:48px}
+.mood-btn.active{background:#7c5cff;border-color:#7c5cff}
+.hint-card{background:linear-gradient(135deg,#2a1f5c,#3b2f7a);border:1px solid #4a3d99;border-radius:16px;padding:14px;margin-top:12px}
+.hint-card b{color:#a78bfa}
+.hint-card .tip{margin-top:6px;font-size:13px;color:#c4cad8}
+/* ===== СКЕЛЕТ ===== */
+#skeleton-stage{position:fixed;left:0;right:0;bottom:0;height:220px;pointer-events:none;z-index:50;overflow:hidden}
+#skeleton-actor{position:absolute;bottom:0;left:0;width:140px;height:224px;will-change:transform;transition:transform .6s ease;transform-origin:bottom center}
+#skeleton-actor svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 14px #7c5cff55)}
+#skeleton-actor .skel-arm-l{transform-origin:74px 98px}
+#skeleton-actor .skel-arm-r{transform-origin:126px 98px}
+#skeleton-actor .skel-leg-l{transform-origin:86px 195px}
+#skeleton-actor .skel-leg-r{transform-origin:114px 195px}
+#skeleton-actor .skel-head{transform-origin:100px 80px}
+#skeleton-actor .skel-ribs{transform-origin:100px 130px}
+@keyframes arm-l-walk{0%,100%{transform:rotate(18deg)}50%{transform:rotate(-18deg)}}
+@keyframes arm-r-walk{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(18deg)}}
+@keyframes leg-l-walk{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
+@keyframes leg-r-walk{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+@keyframes head-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes eye-glow{0%,100%{opacity:.4}50%{opacity:.8}}
+#skeleton-actor.walking .skel-arm-l{animation:arm-l-walk .5s infinite}
+#skeleton-actor.walking .skel-arm-r{animation:arm-r-walk .5s infinite}
+#skeleton-actor.walking .skel-leg-l{animation:leg-l-walk .5s infinite}
+#skeleton-actor.walking .skel-leg-r{animation:leg-r-walk .5s infinite}
+#skeleton-actor.walking .skel-head{animation:head-bob .5s infinite}
+#skeleton-actor.walking .skel-ribs{animation:head-bob .5s infinite}
+#skeleton-actor.running .skel-arm-l{animation:arm-l-walk .25s infinite}
+#skeleton-actor.running .skel-arm-r{animation:arm-r-walk .25s infinite}
+#skeleton-actor.running .skel-leg-l{animation:leg-l-walk .25s infinite}
+#skeleton-actor.running .skel-leg-r{animation:leg-r-walk .25s infinite}
+#skeleton-actor.running .skel-head{animation:head-bob .25s infinite}
+#skeleton-actor.running .skel-ribs{animation:head-bob .25s infinite}
+#skeleton-actor.idle .skel-head{animation:head-bob 3s infinite}
+#skeleton-actor .skel-eye-glow{animation:eye-glow 2s infinite}
+#skeleton-bubble{position:absolute;bottom:200px;left:0;max-width:220px;background:#171a21;border:1px solid #2a2340;border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.4;color:#e8eaf0;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;pointer-events:none;z-index:51;box-shadow:0 8px 30px #0008}
+#skeleton-bubble.show{opacity:1;transform:translateY(0)}
+#skeleton-bubble::after{content:"";position:absolute;bottom:-8px;left:30px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:8px solid #2a2340}
 @media (max-width:600px){
   header{padding:14px 12px 4px}
   nav{padding:8px 12px;gap:5px}
-  main{padding:8px 12px 90px}
+  main{padding:8px 12px 220px}
   .tab{padding:7px 11px;font-size:12px}
   .card{padding:14px}
   .big{font-size:24px}
-  .skel-box{flex-direction:column;text-align:center}
-  .skel-box .bubble::before{display:none}
-  .skel-box .skel-svg{width:120px}
   .wrap-hero h2{font-size:22px}
   .wrap-hero .wbig{font-size:44px}
+  #skeleton-stage{height:180px}
+  #skeleton-actor{width:110px;height:176px}
+  #skeleton-bubble{bottom:160px;max-width:170px;font-size:12px}
 }
 </style>
 </head>
@@ -125,6 +156,7 @@ details[open] summary::before{content:'▾ '}
   <button class="tab" data-tab="Русский">Русский</button>
   <button class="tab" data-tab="Английский">Английский</button>
   <button class="tab" data-tab="Общество">Общество</button>
+  <button class="tab" data-tab="mocks">Пробники</button>
   <button class="tab" data-tab="progress">Прогресс</button>
   <button class="tab" data-tab="goals">Цели</button>
   <button class="tab" data-tab="wrapped">Wrapped</button>
@@ -132,15 +164,136 @@ details[open] summary::before{content:'▾ '}
 </nav>
 <main id="app"></main>
 
+<div id="skeleton-stage">
+  <div id="skeleton-actor" class="idle">
+    <svg viewBox="0 0 200 320">
+      <g class="skel-arm-l">
+        <path d="M74 98 L64 140 L60 178" fill="none" stroke="#e8e8e8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="60" cy="180" r="6" fill="#e8e8e8"/>
+        <line x1="57" y1="184" x2="55" y2="194" stroke="#e8e8e8" stroke-width="3" stroke-linecap="round"/>
+        <line x1="61" y1="184" x2="61" y2="194" stroke="#e8e8e8" stroke-width="3" stroke-linecap="round"/>
+        <line x1="65" y1="184" x2="67" y2="194" stroke="#e8e8e8" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <g class="skel-arm-r">
+        <path d="M126 98 L136 140 L140 178" fill="none" stroke="#e8e8e8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="140" cy="180" r="6" fill="#e8e8e8"/>
+        <line x1="137" y1="184" x2="135" y2="194" stroke="#e8e8e8" stroke-width="3" stroke-linecap="round"/>
+        <line x1="141" y1="184" x2="141" y2="194" stroke="#e8e8e8" stroke-width="3" stroke-linecap="round"/>
+        <line x1="145" y1="184" x2="147" y2="194" stroke="#e8e8e8" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <g class="skel-leg-l">
+        <path d="M86 195 L82 250 L78 302" fill="none" stroke="#e8e8e8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="76" cy="308" rx="14" ry="6" fill="#e8e8e8"/>
+      </g>
+      <g class="skel-leg-r">
+        <path d="M114 195 L118 250 L122 302" fill="none" stroke="#e8e8e8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="124" cy="308" rx="14" ry="6" fill="#e8e8e8"/>
+      </g>
+      <path d="M78 178 Q100 200 122 178 L120 195 Q100 210 80 195 Z" fill="#e8e8e8"/>
+      <ellipse cx="86" cy="200" rx="6" ry="9" fill="#0e1014"/>
+      <ellipse cx="114" cy="200" rx="6" ry="9" fill="#0e1014"/>
+      <path d="M100 88 L100 178" stroke="#e8e8e8" stroke-width="8" stroke-linecap="round"/>
+      <path d="M100 95 L100 175" stroke="#0e1014" stroke-width="2" stroke-dasharray="4 3"/>
+      <g class="skel-ribs">
+        <path d="M100 96 Q72 98 68 112 Q70 114 100 112" fill="none" stroke="#e8e8e8" stroke-width="6" stroke-linecap="round"/>
+        <path d="M100 112 Q66 114 62 130 Q64 132 100 130" fill="none" stroke="#e8e8e8" stroke-width="6" stroke-linecap="round"/>
+        <path d="M100 130 Q68 132 66 148 Q68 150 100 148" fill="none" stroke="#e8e8e8" stroke-width="6" stroke-linecap="round"/>
+        <path d="M100 148 Q74 150 74 164 Q76 166 100 164" fill="none" stroke="#e8e8e8" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M100 96 Q128 98 132 112 Q130 114 100 112" fill="none" stroke="#e8e8e8" stroke-width="6" stroke-linecap="round"/>
+        <path d="M100 112 Q134 114 138 130 Q136 132 100 130" fill="none" stroke="#e8e8e8" stroke-width="6" stroke-linecap="round"/>
+        <path d="M100 130 Q132 132 134 148 Q132 150 100 148" fill="none" stroke="#e8e8e8" stroke-width="6" stroke-linecap="round"/>
+        <path d="M100 148 Q126 150 126 164 Q124 166 100 164" fill="none" stroke="#e8e8e8" stroke-width="5.5" stroke-linecap="round"/>
+      </g>
+      <rect x="92" y="80" width="16" height="10" fill="#e8e8e8" rx="2"/>
+      <line x1="94" y1="84" x2="106" y2="84" stroke="#0e1014" stroke-width="1.5"/>
+      <line x1="94" y1="88" x2="106" y2="88" stroke="#0e1014" stroke-width="1.5"/>
+      <g class="skel-head">
+        <ellipse cx="100" cy="45" rx="34" ry="36" fill="#e8e8e8"/>
+        <path d="M78 60 Q76 82 100 84 Q124 82 122 60 Q122 72 100 74 Q78 72 78 60 Z" fill="#e8e8e8"/>
+        <line x1="78" y1="64" x2="122" y2="64" stroke="#0e1014" stroke-width="1.5"/>
+        <line x1="88" y1="72" x2="88" y2="82" stroke="#0e1014" stroke-width="1.5"/>
+        <line x1="94" y1="72" x2="94" y2="82" stroke="#0e1014" stroke-width="1.5"/>
+        <line x1="100" y1="72" x2="100" y2="82" stroke="#0e1014" stroke-width="1.5"/>
+        <line x1="106" y1="72" x2="106" y2="82" stroke="#0e1014" stroke-width="1.5"/>
+        <line x1="112" y1="72" x2="112" y2="82" stroke="#0e1014" stroke-width="1.5"/>
+        <ellipse cx="86" cy="42" rx="10" ry="12" fill="#0e1014"/>
+        <ellipse cx="114" cy="42" rx="10" ry="12" fill="#0e1014"/>
+        <circle cx="86" cy="42" r="5" fill="#7c5cff" class="skel-eye-glow" opacity="0.5"/>
+        <circle cx="114" cy="42" r="5" fill="#7c5cff" class="skel-eye-glow" opacity="0.5"/>
+        <circle cx="86" cy="42" r="3.5" fill="#a78bfa"/>
+        <circle cx="114" cy="42" r="3.5" fill="#a78bfa"/>
+        <path d="M100 50 L94 62 L106 62 Z" fill="#0e1014"/>
+        <g class="skel-hat"></g>
+        <g class="skel-mouth"></g>
+        <g class="skel-eyes"></g>
+      </g>
+      <g class="skel-neck"></g>
+      <g class="skel-earring"></g>
+      <ellipse cx="100" cy="314" rx="46" ry="5" fill="#00000080"/>
+    </svg>
+  </div>
+  <div id="skeleton-bubble"></div>
+</div>
+
 <script>
-const KEY='ege-tracker-v4';
-const OLD_KEYS=['ege-tracker-v3','ege-tracker-v2'];
+const KEY='ege-tracker-v6';
+const OLD_KEYS=['ege-tracker-v5','ege-tracker-v4','ege-tracker-v3','ege-tracker-v2'];
 const DEFAULT_SUBJECTS=['Русский','Английский','Общество'];
 const DEFAULT_TOPICS={
   'Русский':['Орфография','Пунктуация','Грамматика','Речь','Текст','Сочинение'],
   'Английский':['Аудирование','Чтение','Грамматика и лексика','Письмо','Устная часть'],
   'Общество':['Человек и общество','Экономика','Социология','Политика','Право','Духовная сфера']
 };
+const EXAM_STRUCTURE={
+  'Русский':{
+    maxScore:50,
+    sections:[
+      {name:'Часть 1 (краткий ответ)',from:1,to:26},
+      {name:'Часть 2 (сочинение)',from:27,to:27}
+    ]
+  },
+  'Английский':{
+    maxScore:100,
+    sections:[
+      {name:'Аудирование',from:1,to:9,maxPoints:14},
+      {name:'Чтение',from:10,to:18,maxPoints:14},
+      {name:'Грамматика и лексика',from:19,to:36,maxPoints:18},
+      {name:'Письменная часть',from:37,to:38,maxPoints:20},
+      {name:'Устная часть',from:39,to:42,maxPoints:20}
+    ]
+  },
+  'Общество':{
+    maxScore:58,
+    sections:[
+      {name:'Часть 1 (краткий ответ)',from:1,to:16,maxPoints:28},
+      {name:'Часть 2 (развёрнутый ответ)',from:17,to:25,maxPoints:30}
+    ]
+  }
+};
+const SECTION_TIPS={
+  'Английский':{
+    'Аудирование':'Слушай аудирование по 15 мин в день, тренируй понимание на слух',
+    'Чтение':'Читай адаптированные статьи, тренируй skimming и scanning',
+    'Грамматика и лексика':'Повтори времена, conditionals, phrasal verbs и словообразование',
+    'Письменная часть':'Пиши по 1 письму и эссе в день по шаблону ФИПИ',
+    'Устная часть':'Описывай фото и отвечай на вопросы вслух по 10 мин в день'
+  },
+  'Русский':{
+    'Часть 1 (краткий ответ)':'Разбери орфографию и пунктуацию — корни, приставки, запятые',
+    'Часть 2 (сочинение)':'Пиши по 1 сочинению в неделю по критериям ФИПИ'
+  },
+  'Общество':{
+    'Часть 1 (краткий ответ)':'Учи термины по сферам: экономика, политика, право',
+    'Часть 2 (развёрнутый ответ)':'Тренируй развёрнутые ответы на задания 17–25'
+  }
+};
+const MOODS=[
+  {id:'happy',emoji:'😊',label:'отлично'},
+  {id:'ok',emoji:'🙂',label:'норм'},
+  {id:'meh',emoji:'😐',label:'так себе'},
+  {id:'hard',emoji:'😩',label:'тяжело'},
+  {id:'burned',emoji:'🤯',label:'выгорела'}
+];
 const INTERVALS=[1,3,7,14,30,60];
 const QUOTES=['Ты не обязана быть идеальной — просто не сдавайся.','Каждая разобранная ошибка = +1 балл.','Сегодня 40 минут лучше, чем завтра 2 часа.','Дисциплина бьёт мотивацию.','Ты уже ближе, чем вчера.'];
 const DEFAULT={
@@ -155,10 +308,8 @@ let state=load(), tab='dash', modal=null, notifTimer=null;
 
 function load(){
   let raw=localStorage.getItem(KEY);
-  if(!raw){
-    for(const k of OLD_KEYS){ raw=localStorage.getItem(k); if(raw) break; }
-    if(!raw) return JSON.parse(JSON.stringify(DEFAULT));
-  }
+  if(!raw){for(const k of OLD_KEYS){raw=localStorage.getItem(k);if(raw)break;}}
+  if(!raw)return JSON.parse(JSON.stringify(DEFAULT));
   try{
     let s=JSON.parse(raw);
     s={...DEFAULT,...s};
@@ -166,16 +317,18 @@ function load(){
     const rename={'Обществознание':'Общество','Англ':'Английский','English':'Английский'};
     Object.keys(rename).forEach(old=>{
       const nw=rename[old];
-      if(s.subjects&&s.subjects.includes(old)) s.subjects=s.subjects.map(x=>x===old?nw:x);
+      if(s.subjects&&s.subjects.includes(old))s.subjects=s.subjects.map(x=>x===old?nw:x);
       if(s.topics&&s.topics[old]){s.topics[nw]=s.topics[old];delete s.topics[old];}
       ['sessions','mistakes','mocks'].forEach(k=>{(s[k]||[]).forEach(x=>{if(x.subject===old)x.subject=nw});});
     });
     DEFAULT_SUBJECTS.forEach(sub=>{
-      if(!s.subjects.includes(sub)) s.subjects.push(sub);
-      if(!s.topics[sub]) s.topics[sub]=[...DEFAULT_TOPICS[sub]];
+      if(!s.subjects.includes(sub))s.subjects.push(sub);
+      if(!s.topics[sub])s.topics[sub]=[...DEFAULT_TOPICS[sub]];
     });
+    s.mocks=(s.mocks||[]).map(m=>({id:m.id,subject:m.subject,date:m.date,score:m.score,note:m.note||''}));
+    s.sessions=(s.sessions||[]).map(x=>({...x,mood:x.mood||''}));
     return s;
-  }catch(e){ return JSON.parse(JSON.stringify(DEFAULT)); }
+  }catch(e){return JSON.parse(JSON.stringify(DEFAULT));}
 }
 function save(){localStorage.setItem(KEY,JSON.stringify(state))}
 function uid(){return Math.random().toString(36).slice(2,9)}
@@ -184,6 +337,14 @@ function ds(d=new Date()){const y=d.getFullYear(),m=String(d.getMonth()+1).padSt
 function addDays(str,n){const d=new Date(str+'T00:00:00');d.setDate(d.getDate()+n);return ds(d)}
 function todayStr(){return ds()}
 function subOpts(selected){return state.subjects.map(s=>`<option value="${esc(s)}"${s===selected?' selected':''}>${esc(s)}</option>`).join('')}
+function taskNumOptions(sub){
+  const st=EXAM_STRUCTURE[sub];if(!st)return '<option value="">—</option>';
+  return '<option value="">Выбери № задания</option>'+st.sections.map(sec=>{
+    let o='';for(let i=sec.from;i<=sec.to;i++)o+=`<option value="${i}">${i}</option>`;
+    return `<optgroup label="${esc(sec.name)}">${o}</optgroup>`;
+  }).join('');
+}
+function moodEmoji(id){const m=MOODS.find(x=>x.id===id);return m?m.emoji:''}
 
 function streakOf(s,sub){
   const days=new Set(s.sessions.filter(x=>x.minutes>0&&(!sub||x.subject===sub)).map(x=>x.date));
@@ -225,75 +386,182 @@ function mockDelta(m){const same=state.mocks.filter(x=>x.subject===m.subject&&x.
 function predict(sub){const a=mockSeries(sub);if(!a.length)return null;const last=a[a.length-1].score;if(a.length===1)return last;const d=[];for(let i=1;i<a.length;i++)d.push(a[i].score-a[i-1].score);const avg=d.reduce((x,y)=>x+y,0)/d.length;return Math.max(0,Math.min(100,Math.round(last+avg*0.7)))}
 function sparkline(vals,w=200,h=54){if(!vals.length)return '';const pts=vals.map((v,i)=>{const x=vals.length===1?w/2:(i/(vals.length-1))*(w-16)+8;const y=h-8-(v/100)*(h-16);return[x,y]});const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><line x1="8" y1="${h-8}" x2="${w-8}" y2="${h-8}" stroke="#242a36"/><path d="${d}" fill="none" stroke="#7c5cff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="#a78bfa"/>`).join('')}</svg>`}
 function weekMinutes(offset){const end=addDays(todayStr(),-7*offset);const start=addDays(end,-6);return state.sessions.filter(s=>s.date>=start&&s.date<=end).reduce((a,s)=>a+s.minutes,0)}
-function weakTasks(sub){
-  const lost={};
-  state.mocks.filter(m=>m.subject===sub).forEach(m=>{(m.taskErrors||[]).forEach(te=>{if(!lost[te.num])lost[te.num]={total:0,count:0};lost[te.num].total+=te.lost;lost[te.num].count++;});});
-  return Object.entries(lost).map(([n,v])=>({num:parseInt(n,10),...v})).sort((a,b)=>b.total-a.total);
+
+function sectionOf(sub,num){
+  const st=EXAM_STRUCTURE[sub];if(!st)return null;
+  return st.sections.find(s=>num>=s.from&&num<=s.to)||null;
+}
+function weakTasksBySub(sub){
+  const c={};
+  state.mistakes.filter(m=>m.subject===sub&&m.taskNum).forEach(m=>{
+    const n=parseInt(m.taskNum,10);if(!n)return;
+    c[n]=(c[n]||0)+1;
+  });
+  return Object.entries(c).map(([n,v])=>({num:parseInt(n,10),count:v})).sort((a,b)=>b.count-a.count);
+}
+function weakSections(sub){
+  const c={};
+  state.mistakes.filter(m=>m.subject===sub&&m.taskNum).forEach(m=>{
+    const n=parseInt(m.taskNum,10);if(!n)return;
+    const sec=sectionOf(sub,n);if(!sec)return;
+    c[sec.name]=(c[sec.name]||0)+1;
+  });
+  return Object.entries(c).map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count);
+}
+function smartHints(){
+  const hints=[];
+  state.subjects.forEach(sub=>{
+    const ws=weakSections(sub);
+    if(!ws.length)return;
+    const top=ws[0];
+    const tip=(SECTION_TIPS[sub]&&SECTION_TIPS[sub][top.name])||'Разбери ошибки из этого раздела';
+    hints.push({subject:sub,section:top.name,count:top.count,tip});
+  });
+  return hints.sort((a,b)=>b.count-a.count);
 }
 
-/* ========== SKELETON ========== */
-function skeletonSVG(m){
-  m=m||{};const eyeCol='#7c5cff';
-  let eyes='';
-  if(m.eyes==='sunglasses'){
-    eyes=`<rect x="30" y="46" width="26" height="14" rx="2" fill="#0e1014" stroke="#333"/><rect x="64" y="46" width="26" height="14" rx="2" fill="#0e1014" stroke="#333"/><rect x="54" y="51" width="12" height="4" fill="#0e1014"/>`;
-  }else if(m.eyes==='eyepatch'){
-    eyes=`<circle cx="46" cy="55" r="9" fill="#0e1014"/><circle cx="74" cy="55" r="9" fill="#0e1014"/><circle cx="74" cy="55" r="4" fill="${eyeCol}"/><line x1="46" y1="46" x2="30" y2="40" stroke="#0e1014" stroke-width="2"/>`;
-  }else{
-    eyes=`<circle cx="46" cy="55" r="9" fill="#0e1014"/><circle cx="74" cy="55" r="9" fill="#0e1014"/><circle cx="46" cy="55" r="4" fill="${eyeCol}"/><circle cx="74" cy="55" r="4" fill="${eyeCol}"/>`;
+/* ===== СКЕЛЕТ ===== */
+const HAT_NAMES={none:'без шляпы','top-hat':'цилиндр',cap:'кепка',crown:'корона',ushanka:'ушанка',pirate:'пиратская'};
+const MOUTH_NAMES={none:'без',cigar:'сигара',cigarette:'сигарета',vape:'вейп'};
+const NECK_NAMES={none:'без',chain:'цепь','heavy-chain':'тяжёлая цепь'};
+const EYES_NAMES={none:'обычные',sunglasses:'очки',eyepatch:'повязка'};
+
+function applyMascotToBody(){
+  const m=state.mascot||{};
+  const actor=document.getElementById('skeleton-actor');if(!actor)return;
+  const hat=actor.querySelector('.skel-hat');
+  const mouth=actor.querySelector('.skel-mouth');
+  const neck=actor.querySelector('.skel-neck');
+  const eyes=actor.querySelector('.skel-eyes');
+  const earring=actor.querySelector('.skel-earring');
+  let h='';
+  if(m.hat==='top-hat')h=`<rect x="34" y="20" width="52" height="5" fill="#0e1014"/><rect x="42" y="-8" width="36" height="30" fill="#0e1014"/><rect x="42" y="17" width="36" height="4" fill="#7c5cff"/>`;
+  else if(m.hat==='cap')h=`<path d="M34 26 Q60 2 86 26 Z" fill="#0e1014"/><path d="M86 26 Q104 29 106 36 L86 33 Z" fill="#0e1014"/><circle cx="60" cy="10" r="2.5" fill="#0e1014"/>`;
+  else if(m.hat==='crown')h=`<path d="M34 26 L42 4 L50 20 L60 0 L70 20 L78 4 L86 26 Z" fill="#fbbf24"/><circle cx="60" cy="18" r="2.5" fill="#ef4444"/><circle cx="47" cy="21" r="1.8" fill="#7c5cff"/><circle cx="73" cy="21" r="1.8" fill="#7c5cff"/>`;
+  else if(m.hat==='ushanka')h=`<rect x="32" y="10" width="56" height="18" fill="#4b5563" rx="5"/><rect x="28" y="22" width="64" height="7" fill="#6b7280" rx="3"/><rect x="56" y="4" width="8" height="8" fill="#ef4444" rx="2"/>`;
+  else if(m.hat==='pirate')h=`<path d="M24 26 Q30 2 60 -6 Q90 2 96 26 Z" fill="#0e1014"/><circle cx="60" cy="14" r="5" fill="#fff"/><circle cx="58" cy="13" r="1.2" fill="#000"/><circle cx="62" cy="13" r="1.2" fill="#000"/><path d="M56 17 Q60 19 64 17" stroke="#000" fill="none" stroke-width="1"/>`;
+  hat.innerHTML=h;
+  let mo='';
+  if(m.mouth==='cigar')mo=`<rect x="104" y="70" width="24" height="6" fill="#8b4513" rx="1"/><rect x="126" y="70" width="5" height="6" fill="#ff6b1a"/><circle cx="134" cy="66" r="2" fill="#ffffff40"/><circle cx="137" cy="60" r="2.5" fill="#ffffff30"/><circle cx="140" cy="54" r="3" fill="#ffffff20"/>`;
+  else if(m.mouth==='cigarette')mo=`<rect x="104" y="72" width="16" height="3.5" fill="#ffffff" rx="1"/><rect x="118" y="72" width="3.5" height="3.5" fill="#ff6b1a"/>`;
+  else if(m.mouth==='vape')mo=`<rect x="104" y="69" width="20" height="8" fill="#232833" rx="2"/><rect x="122" y="71" width="6" height="4" fill="#4ade80"/><circle cx="134" cy="66" r="2" fill="#4ade8040"/><circle cx="137" cy="60" r="3" fill="#4ade8030"/>`;
+  mouth.innerHTML=mo;
+  let ne='';
+  if(m.neck==='chain')ne=`<path d="M86 86 Q100 98 114 86" fill="none" stroke="#fbbf24" stroke-width="2.5"/><circle cx="100" cy="96" r="4" fill="#fbbf24"/>`;
+  else if(m.neck==='heavy-chain')ne=`<path d="M82 86 Q100 106 118 86" fill="none" stroke="#fbbf24" stroke-width="3.5"/><path d="M88 86 Q100 100 112 86" fill="none" stroke="#d4a017" stroke-width="2.5"/><rect x="95" y="100" width="10" height="10" fill="#fbbf24" rx="2"/>`;
+  neck.innerHTML=ne;
+  let ey='';
+  if(m.eyes==='sunglasses')ey=`<rect x="72" y="36" width="26" height="14" rx="2" fill="#0e1014" stroke="#333"/><rect x="102" y="36" width="26" height="14" rx="2" fill="#0e1014" stroke="#333"/><rect x="96" y="42" width="8" height="3" fill="#0e1014"/>`;
+  else if(m.eyes==='eyepatch')ey=`<circle cx="114" cy="42" r="10" fill="#0e1014"/><circle cx="114" cy="42" r="3.5" fill="#7c5cff"/><line x1="86" y1="36" x2="70" y2="30" stroke="#0e1014" stroke-width="2"/>`;
+  eyes.innerHTML=ey;
+  earring.innerHTML=m.earring?`<circle cx="130" cy="66" r="4" fill="#fbbf24"/>`:'';
+}
+
+const actorEl=document.getElementById('skeleton-actor');
+const bubbleEl=document.getElementById('skeleton-bubble');
+let skelState={x:40,dir:1,mode:'idle',target:null,timer:null,talkTimer:null};
+function skelBounds(){const w=document.getElementById('skeleton-stage').clientWidth;const aw=actorEl.offsetWidth||140;return{min:8,max:Math.max(8,w-aw-8)}}
+function skelSetX(x,flip){skelState.x=x;actorEl.style.transform=`translateX(${x}px) scaleX(${flip?-1:1})`}
+function skelWalkTo(target,speed){
+  skelState.target=target;
+  skelState.mode=speed==='run'?'run':'walk';
+  actorEl.classList.remove('idle','walking','running');
+  actorEl.classList.add(speed==='run'?'running':'walking');
+  skelState.dir=target>skelState.x?1:-1;
+  clearInterval(skelState.timer);
+  const step=(target>skelState.x?1:-1)*(speed==='run'?7:3);
+  skelState.timer=setInterval(()=>{
+    skelState.x+=step;
+    const b=skelBounds();
+    if((step>0&&skelState.x>=target)||(step<0&&skelState.x<=target)||skelState.x<=b.min||skelState.x>=b.max){
+      skelState.x=Math.max(b.min,Math.min(b.max,skelState.x));
+      skelStop();return;
+    }
+    skelSetX(skelState.x,skelState.dir<0);
+  },speed==='run'?30:45);
+}
+function skelStop(){
+  clearInterval(skelState.timer);skelState.timer=null;
+  skelState.mode='idle';skelState.target=null;
+  actorEl.classList.remove('walking','running');
+  actorEl.classList.add('idle');
+}
+function skelSay(text,ms=3500){
+  bubbleEl.textContent=text;
+  const b=skelBounds();
+  const bx=Math.max(8,Math.min(b.max+10,skelState.x-40));
+  bubbleEl.style.left=bx+'px';
+  bubbleEl.classList.add('show');
+  clearTimeout(skelState.talkTimer);
+  skelState.talkTimer=setTimeout(()=>bubbleEl.classList.remove('show'),ms);
+}
+function skelRoam(){
+  if(skelState.timer||skelState.mode==='run')return;
+  const b=skelBounds();
+  if(Math.random()<0.15){skelStop();return;}
+  const target=Math.floor(Math.random()*(b.max-b.min)+b.min);
+  const speed=Math.random()<0.22?'run':'walk';
+  skelWalkTo(target,speed);
+}
+function skelReact(kind,sub){
+  if(kind==='tab'&&tab==='mocks'){
+    skelSay(mockRoastLine(),4200);
+    if(skelState.mode!=='run'){const b=skelBounds();skelWalkTo(Math.floor(Math.random()*(b.max-b.min)+b.min),'run');}
+    return;
   }
-  let mouth=`<rect x="45" y="88" width="30" height="8" fill="#0e1014"/><line x1="52" y1="88" x2="52" y2="96" stroke="#e8e8e8"/><line x1="60" y1="88" x2="60" y2="96" stroke="#e8e8e8"/><line x1="68" y1="88" x2="68" y2="96" stroke="#e8e8e8"/>`;
-  if(m.mouth==='cigar'){
-    mouth+=`<rect x="68" y="84" width="22" height="6" fill="#8b4513" rx="1"/><rect x="88" y="84" width="4" height="6" fill="#ff6b1a"/><circle cx="94" cy="80" r="2" fill="#ffffff40"/><circle cx="96" cy="74" r="2.5" fill="#ffffff30"/><circle cx="98" cy="68" r="3" fill="#ffffff20"/>`;
-  }else if(m.mouth==='cigarette'){
-    mouth+=`<rect x="68" y="85" width="16" height="4" fill="#ffffff" rx="1"/><rect x="84" y="85" width="4" height="4" fill="#ff6b1a"/>`;
-  }else if(m.mouth==='vape'){
-    mouth+=`<rect x="68" y="83" width="20" height="8" fill="#232833" rx="2"/><rect x="88" y="85" width="6" height="4" fill="#4ade80"/><circle cx="98" cy="80" r="2" fill="#4ade8040"/><circle cx="100" cy="74" r="3" fill="#4ade8030"/>`;
-  }
-  let neck='';
-  if(m.neck==='chain'){
-    neck=`<path d="M40 100 Q60 118 80 100" fill="none" stroke="#fbbf24" stroke-width="3"/><circle cx="60" cy="115" r="5" fill="#fbbf24"/>`;
-  }else if(m.neck==='heavy-chain'){
-    neck=`<path d="M35 100 Q60 130 85 100" fill="none" stroke="#fbbf24" stroke-width="4"/><path d="M42 100 Q60 120 78 100" fill="none" stroke="#d4a017" stroke-width="3"/><rect x="55" y="118" width="10" height="12" fill="#fbbf24" rx="2"/>`;
-  }
-  let hat='';
-  if(m.hat==='top-hat'){
-    hat=`<rect x="30" y="11" width="60" height="6" fill="#0e1014"/><rect x="40" y="-24" width="40" height="35" fill="#0e1014"/><rect x="40" y="6" width="40" height="5" fill="#7c5cff"/>`;
-  }else if(m.hat==='cap'){
-    hat=`<path d="M30 17 Q60 -8 90 17 Z" fill="#0e1014"/><path d="M90 17 Q112 20 114 28 L90 24 Z" fill="#0e1014"/><circle cx="60" cy="-2" r="3" fill="#0e1014"/>`;
-  }else if(m.hat==='crown'){
-    hat=`<path d="M30 17 L40 -10 L50 8 L60 -14 L70 8 L80 -10 L90 17 Z" fill="#fbbf24"/><circle cx="60" cy="6" r="3" fill="#ef4444"/><circle cx="45" cy="10" r="2" fill="#7c5cff"/><circle cx="75" cy="10" r="2" fill="#7c5cff"/>`;
-  }else if(m.hat==='ushanka'){
-    hat=`<rect x="28" y="-4" width="64" height="21" fill="#4b5563" rx="6"/><rect x="24" y="10" width="72" height="8" fill="#6b7280" rx="4"/><rect x="55" y="-12" width="10" height="10" fill="#ef4444" rx="3"/>`;
-  }else if(m.hat==='pirate'){
-    hat=`<path d="M18 17 Q24 -12 60 -22 Q96 -12 102 17 Z" fill="#0e1014"/><circle cx="60" cy="4" r="6" fill="#fff"/><circle cx="58" cy="3" r="1.5" fill="#000"/><circle cx="62" cy="3" r="1.5" fill="#000"/><path d="M56 7 Q60 9 64 7" stroke="#000" fill="none" stroke-width="1"/>`;
-  }
-  let earring='';
-  if(m.earring){ earring=`<circle cx="88" cy="80" r="4" fill="#fbbf24"/>`; }
-  return `<svg viewBox="-10 -30 140 170" class="skel-svg" style="filter:drop-shadow(0 0 20px #7c5cff40)">
-    <ellipse cx="60" cy="55" rx="35" ry="38" fill="#e8e8e8"/>
-    <ellipse cx="60" cy="92" rx="28" ry="22" fill="#e8e8e8"/>
-    <path d="M60 65 L54 78 L66 78 Z" fill="#0e1014"/>
-    ${eyes}${mouth}${neck}${earring}${hat}
-  </svg>`;
+  const lines={
+    session:['О, записала! Молодец, бля!','Ебать, продуктивно! Продолжай!','Записал. Я слежу за тобой, сучка!'],
+    mistake:['Ошибка в копилку. Разберём!','Записал. Скоро повторим, бля!','Пиздец, ошибка. Но не в последний раз!'],
+    mock:['Пробник! Смотрим динамику!','Охуеть, пробник записан. Не дрейфь!','Пробник есть. Теперь разбор, бля!'],
+    task:['Задача. Сделай, сука!','Плюс задача. Не забудь галочку!','Записал. Хуярь!'],
+    goal:['Цель! Крутая, бля!','Охуеть, цель поставлена. Вперёд!','Цель есть. Теперь достигни, сучка!'],
+    ach:['Ачивка! Ты крута, бля!','Охуеть, ачивка. Так держать!','Ачивка. Я тобой горжусь, сучка!'],
+    tab:['Новая вкладка, погнали!','Ок, переключились. Хуярь давай!','Погнали, бля!']
+  };
+  const pool=lines[kind]||['Ну давай, хуярь!'];
+  skelSay(pool[Math.floor(Math.random()*pool.length)],3000);
+  if(skelState.mode!=='run'){const b=skelBounds();skelWalkTo(Math.floor(Math.random()*(b.max-b.min)+b.min),'run');}
+}
+function mockRoastLine(){
+  if(!state.mocks.length)return 'Пробников нет? Как ты собираешься сдавать, бля?';
+  const last=state.mocks.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
+  const sc=last.score, sub=last.subject;
+  if(sc<30)return [`${sc} баллов по ${sub}? Ты хочешь в ПТУ, блядь?`,'Пиздец, '+sc+'. Хуярь давай, ебать!'][Math.floor(Math.random()*2)];
+  if(sc<50)return [`${sc} по ${sub}... хуёво, бля. Соберись!`,'Пиздец, '+sc+'. Ты серьёзно?'][Math.floor(Math.random()*2)];
+  if(sc<70)return [`${sc} — средненько, бля. Могла лучше.`,'${sc} по ${sub}... не охуенно, но и не хуёво.'][Math.floor(Math.random()*2)];
+  if(sc<85)return [`${sc} по ${sub} — охуенно! Так держать, сучка!`,'Норм, '+sc+'. Продолжай в том же духе!'][Math.floor(Math.random()*2)];
+  return [`${sc}?! Ты ебаная машина, бля!`,'Охуеть, '+sc+' по '+sub+'! Красавица!'][Math.floor(Math.random()*2)];
+}
+function skelInit(){
+  const b=skelBounds();
+  skelSetX(Math.floor(Math.random()*(b.max-b.min)+b.min),false);
+  applyMascotToBody();
+  setInterval(()=>{if(!skelState.timer)skelRoam()},5000);
+  setInterval(()=>{
+    if(skelState.mode==='run')return;
+    if(Math.random()<0.5){
+      const tabForLine=['Русский','Английский','Общество','mocks'].includes(tab)?tab:'dash';
+      skelSay(skelLine(tabForLine),3000);
+    }
+  },20000);
 }
 
 const SKEL={
   dash:{
     lazy:['Ну и хули ты тут сидишь? Сессию добавляй, блядь!','Пиздец, ноль минут. Я даже кости не погрел от твоей продуктивности.','Ты че, блядь, проспала всё? Вставай, хуярь давай!','Слышь, лентяйка. Хуярь за учёбу, бля!','Ноль минут, пиздец. Я в гробу и то активнее.'],
-    streak_break:['Пиздец, стрик проебан. Начинай заново, хули.','Бля, всё насмарку. Но я в тебя верю, погнали!','Стрик сдох, как и моя надежда на тебя. Шучу, бля. Начинай.','Эх, блядь. Ну и хуй с ним. Начинаем по новой!'],
-    streak_high:['Охуеть, {n} дней подряд! Так держать, сучка!','Ты машина, блядь! {n} дней! Продолжай!','{n} дней стрика — это пиздато, мать. Не останавливайся!','Ебать ты красавица, {n} дней! Хуярь дальше!'],
-    goal_done:['Пиздато! Цель взята, бля! Отдыхай.','Охуеть, дневная норма! Молодчина, сучка!','Всё, пиздец, ты сегодня крута. Отдыхай!','Цель дня закрыта. Иди поешь, бля!'],
-    due_mistakes:['У тебя {n} ошибок ждут повтора. Не забивай хуй, разберись!','{n} ошибок висят, блядь. Повтори давай!','Слышь, {n} ошибок due. Хуярь повторять, блядь!'],
-    neutral:['Ну чё, блядь, села учиться или опять тиктоки?','Я скелет, а ты и то живее. Хуярь давай!','Каждая минута — плюс балл. Не еби мозги, садись.','Охуею, если ты сегодня сделаешь цель. Ну давай уже!','Бля, я тут разлагаюсь, а ты не учишься. Заебала.','Слышь, ебать-колотить, садись за задания!','Ну давай, бля, покажи на что ты способна!','Ебучий ЕГЭ сам себя не сдаст. Хуярь!']
+    streak_break:['Пиздец, стрик проебан. Начинай заново, хули.','Бля, всё насмарку. Но я в тебя верю, погнали!','Стрик сдох, как и моя надежда на тебя. Шучу, бля. Начинай.'],
+    streak_high:['Охуеть, {n} дней подряд! Так держать, сучка!','Ты машина, блядь! {n} дней! Продолжай!','{n} дней стрика — это пиздато, мать. Не останавливайся!'],
+    goal_done:['Пиздато! Цель взята, бля! Отдыхай.','Охуеть, дневная норма! Молодчина, сучка!','Всё, пиздец, ты сегодня крута. Отдыхай!'],
+    due_mistakes:['У тебя {n} ошибок ждут повтора. Не забивай хуй, разберись!','{n} ошибок висят, блядь. Повтори давай!'],
+    neutral:['Ну чё, блядь, села учиться или опять тиктоки?','Я скелет, а ты и то живее. Хуярь давай!','Каждая минута — плюс балл. Не еби мозги, садись.','Охуею, если ты сегодня сделаешь цель. Ну давай уже!','Бля, я тут разлагаюсь, а ты не учишься. Заебала.','Ебучий ЕГЭ сам себя не сдаст. Хуярь!']
   },
   'Русский':{
     lazy:['Русский, блядь, ноль минут. Пиздец, ты серьезно?','Сочинение само себя не напишет, сука. Садись!','Бля, ты русский вообще открывала сегодня? Нет? Пиздец.','Слышь, орфография не выучится сама. Хуярь давай!'],
     streak_break:['Русский проебан, блядь. Начинай заново!','Пиздец, стрик по русскому сдох. Хуярь давай!'],
     streak_high:['{n} дней по русскому, блядь! Охуеть!','Ты ебаный гений русского, {n} дней подряд!'],
-    goal_done:['Пиздато! Русский сегодня закрыт, бля! Молодец, сучка!','Охуеть, русский сделан. Отдыхай, бля!'],
+    goal_done:['Пиздато! Русский закрыт, бля! Молодец, сучка!','Охуеть, русский сделан. Отдыхай, бля!'],
     due_mistakes:['{n} ошибок по русскому ждут. Хуярь повторять!','Слышь, {n} ошибок по русику. Не забивай хуй!'],
-    neutral:['Русский язык, блядь. Без него никуда. Давай, хуярь!','Ты опять перепутала запятые? Пиздец, ну ты даёшь.','Русский — это база. Не забивай хуй, садись за задания.','Бля, орфография — это не так сложно. Хуярь.','Сочинение — это твой шанс. Не проеби, бля!','Запятые, сука, запятые. Учи, блядь!']
+    neutral:['Русский, блядь. Без него никуда. Давай, хуярь!','Ты опять перепутала запятые? Пиздец, ну ты даёшь.','Русский — это база. Не забивай хуй, садись за задания.','Бля, орфография — это не так сложно. Хуярь.','Сочинение — это твой шанс. Не проеби, бля!','Запятые, сука, запятые. Учи, блядь!']
   },
   'Английский':{
     lazy:['English, motherfucker, do you speak it? Ноль минут, блядь!','Инглиш сам себя не выучит, сука. Хуярь!','Бля, ты сегодня инглиш открывала? Пиздец, лентяйка.','Слышь, вокабуляр сам в голову не залезет. Давай, бля!'],
@@ -301,7 +569,7 @@ const SKEL={
     streak_high:['{n} дней инглиша! Охуеть, ты машина, бля!','Ты ебаный полиглот, {n} дней подряд!'],
     goal_done:['Пиздато! English закрыт, бля! Молодчина, сучка!','Охуеть, инглиш сделан. Отдыхай, бля!'],
     due_mistakes:['{n} ошибок по инглишу ждут. Хуярь повторять!','Слышь, {n} ошибок по English. Не забивай хуй!'],
-    neutral:['English — это твоё будущее. Не забивай хуй.','Ты знаешь, что такое Present Perfect? Нет? Тогда садись, блядь.','Без инглиша сейчас никуда. Хуярь вокабуляр!','Ну че, опять аудирование проебёшь? Соберись, бля!','English, сука, сам себя не выучит. Хуярь!','Бля, ну кто так пишет? Садись за грамматику!','Ты в курсе, что инглиш — это бабки? Учи давай!']
+    neutral:['English — это твоё будущее. Не забивай хуй.','Ты знаешь Present Perfect? Нет? Тогда садись, блядь.','Без инглиша никуда. Хуярь вокабуляр!','Опять аудирование проебёшь? Соберись, бля!','English, сука, сам себя не выучит. Хуярь!','Бля, ну кто так пишет? Садись за грамматику!','Инглиш — это бабки. Учи давай!']
   },
   'Общество':{
     lazy:['Общество, блядь, ноль минут. Пиздец, ты серьезно?','Конституцию РФ читала? Нет? Пиздец. Садись, бля!','Бля, ты общество вообще открывала сегодня? Нет? Хуярь!','Слышь, термины сами в голову не залезут. Давай!'],
@@ -309,37 +577,37 @@ const SKEL={
     streak_high:['{n} дней общества! Охуеть, ты машина, бля!','Ты ебаный социолог, {n} дней подряд!'],
     goal_done:['Пиздато! Общество закрыто, бля! Молодчина, сучка!','Охуеть, общество сделано. Отдыхай, бля!'],
     due_mistakes:['{n} ошибок по обществу ждут. Хуярь повторять!','Слышь, {n} ошибок по обществу. Не забивай хуй!'],
-    neutral:['Общество — это тебе не просто термин. Хуярь!','Экономика, политика, право — всё это общество. Не забивай хуй.','Бля, ты опять перепутала сферы жизни? Учи давай!','Общество, сука, само себя не сдаст. Хуярь!','Слышь, термины — это база. Учи, блядь!','Право, экономика, политика... Хуярь, бля!']
+    neutral:['Общество — это тебе не просто термин. Хуярь!','Экономика, политика, право — всё общество. Не забивай хуй.','Бля, ты опять перепутала сферы жизни? Учи давай!','Общество, сука, само себя не сдаст. Хуярь!','Термины — это база. Учи, блядь!','Право, экономика, политика... Хуярь, бля!']
   }
 };
-
 function skelContext(tabName){
   const today=todayStr();
-  const sub=(tabName==='dash'||tabName==='progress'||tabName==='goals'||tabName==='wrapped'||tabName==='settings')?null:tabName;
+  const sub=(['Русский','Английский','Общество'].includes(tabName))?tabName:null;
   const hasToday=state.sessions.some(s=>s.date===today&&s.minutes>0&&(!sub||s.subject===sub));
   const todayMin=state.sessions.filter(s=>s.date===today&&(!sub||s.subject===sub)).reduce((a,s)=>a+s.minutes,0);
   const goalMet=todayMin>=state.dailyGoal;
-  const streak=streakOf(state, sub);
+  const streak=streakOf(state,sub);
   const yesterday=addDays(today,-1);
   const hadYesterday=state.sessions.some(s=>s.date===yesterday&&s.minutes>0&&(!sub||s.subject===sub));
   const hadBefore=state.sessions.some(s=>s.date<=addDays(today,-2)&&s.minutes>0&&(!sub||s.subject===sub));
   const dueCount=state.mistakes.filter(m=>m.nextReview<=today&&(!sub||m.subject===sub)).length;
-  if(!hasToday&&!hadYesterday&&hadBefore&&streak===0) return{key:'streak_break',n:streak};
-  if(!hasToday) return{key:'lazy',n:0};
-  if(goalMet) return{key:'goal_done',n:0};
-  if(streak>=7) return{key:'streak_high',n:streak};
-  if(dueCount>0) return{key:'due_mistakes',n:dueCount};
+  if(!hasToday&&!hadYesterday&&hadBefore&&streak===0)return{key:'streak_break',n:streak};
+  if(!hasToday)return{key:'lazy',n:0};
+  if(goalMet)return{key:'goal_done',n:0};
+  if(streak>=7)return{key:'streak_high',n:streak};
+  if(dueCount>0)return{key:'due_mistakes',n:dueCount};
   return{key:'neutral',n:0};
 }
 function skelLine(tabName){
+  if(tabName==='mocks')return mockRoastLine();
   const ctx=skelContext(tabName);
   const pool=(SKEL[tabName]||SKEL.dash)[ctx.key]||(SKEL[tabName]||SKEL.dash).neutral;
   let line=pool[Math.floor(Math.random()*pool.length)];
-  if(ctx.n) line=line.replace(/\{n\}/g,ctx.n);
+  if(ctx.n)line=line.replace(/\{n\}/g,ctx.n);
   return line;
 }
 
-/* ========== RENDER: DASHBOARD ========== */
+/* ===== РЕНДЕРЫ ===== */
 function renderDash(){
   const today=todayStr();
   const todayMin=state.sessions.filter(s=>s.date===today).reduce((a,s)=>a+s.minutes,0);
@@ -349,24 +617,15 @@ function renderDash(){
   const due=state.mistakes.filter(m=>m.nextReview<=today);
   const tasks=state.tasks.filter(t=>t.date===today);
   const xp=calcXP(), L=levelInfo(xp);
+  const hints=smartHints();
   let countdown='';
-  if(state.examDate){
-    const days=Math.ceil((new Date(state.examDate+'T00:00:00')-new Date(today+'T00:00:00'))/86400000);
-    countdown=`<div class="card"><div class="label">До экзамена</div><div class="big">${days} ${days===1?'день':days<5?'дня':'дней'}</div><div class="sub">${state.examDate}</div></div>`;
-  }
+  if(state.examDate){const days=Math.ceil((new Date(state.examDate+'T00:00:00')-new Date(today+'T00:00:00'))/86400000);countdown=`<div class="card"><div class="label">До экзамена</div><div class="big">${days} ${days===1?'день':days<5?'дня':'дней'}</div><div class="sub">${state.examDate}</div></div>`;}
   const q=QUOTES[(new Date(today).getDate()+new Date(today).getMonth())%QUOTES.length];
+  const hintHtml=hints.length?`<div class="hint-card"><div class="label" style="color:#a78bfa">💡 Что подтянуть</div><div style="margin-top:8px"><b>${esc(hints[0].subject)}</b> · ${esc(hints[0].section)} <span class="pill">${hints[0].count} ошибок</span></div><div class="tip">${esc(hints[0].tip)}</div></div>`:'';
   return `
-  <div class="skel-box">
-    ${skeletonSVG(state.mascot)}
-    <div class="bubble">${esc(skelLine('dash'))}</div>
-  </div>
-  <div class="row" style="margin-top:0;margin-bottom:12px">
-    <button class="ghost" data-act="open-wardrobe" style="flex:0 0 auto">👗 Нарядить скелета</button>
-  </div>
   <div class="grid">
     <div class="card"><div class="label">Стрик</div><div class="big">🔥 ${st}</div><div class="sub">${st===1?'день':st<5?'дня':'дней'} подряд</div></div>
-    <div class="card center">
-      <div class="label">Сегодня</div>
+    <div class="card center"><div class="label">Сегодня</div>
       <div class="ringwrap">
         <svg width="140" height="140" viewBox="0 0 140 140">
           <circle cx="70" cy="70" r="54" fill="none" stroke="#242a36" stroke-width="12"/>
@@ -378,18 +637,24 @@ function renderDash(){
     <div class="card"><div class="label">Уровень</div><div class="big">⚡ ${L.lvl}</div><div class="lvlbar"><div style="width:${Math.min(L.cur/L.need*100,100)}%"></div></div><div class="sub">${L.cur}/${L.need} XP</div></div>
     ${countdown}
   </div>
+  ${hintHtml}
+  <div class="row" style="margin-top:12px"><button class="ghost" data-act="open-wardrobe" style="flex:0 0 auto">👗 Нарядить скелета</button></div>
   <div class="card" style="margin-top:12px">
     <div class="label">Добавить сессию</div>
-    <form class="row" data-form="session">
-      <select name="subject">${subOpts()}</select>
-      <input name="minutes" type="number" inputmode="numeric" min="1" placeholder="минут" required>
+    <form class="stack" data-form="session">
+      <div class="row" style="margin-top:0"><select name="subject">${subOpts()}</select><input name="minutes" type="number" inputmode="numeric" min="1" placeholder="минут" required></div>
       <input name="note" placeholder="заметка">
+      <div>
+        <div class="label" style="margin-top:6px">Как ты себя чувствуешь?</div>
+        <div class="mood-row">${MOODS.map(m=>`<button type="button" class="mood-btn" data-act="mood-pick" data-mood="${m.id}" title="${m.label}">${m.emoji}</button>`).join('')}</div>
+        <input type="hidden" name="mood" value="">
+      </div>
       <button class="primary" type="submit">Записать</button>
     </form>
   </div>
   <div class="card" style="margin-top:12px">
     <div class="label">Задачи на сегодня</div>
-    ${tasks.length?`<ul class="list">${tasks.map(t=>`<li class="${t.done?'done':''}"><input type="checkbox" data-act="task-toggle" data-id="${t.id}" ${t.done?'checked':''}><span>${esc(t.title)}</span><button class="x" data-act="task-del" data-id="${t.id}">✕</button></li>`).join('')}</ul>`:'<div class="sub" style="margin-top:8px">Пока пусто — добавь первую задачу</div>'}
+    ${tasks.length?`<ul class="list">${tasks.map(t=>`<li class="${t.done?'done':''}"><input type="checkbox" data-act="task-toggle" data-id="${t.id}" ${t.done?'checked':''}><span>${esc(t.title)}</span><button class="x" data-act="task-del" data-id="${t.id}">✕</button></li>`).join('')}</ul>`:'<div class="sub" style="margin-top:8px">Пока пусто</div>'}
     <form class="row" data-form="task"><input name="title" placeholder="Например: разобрать задание 8" required><button class="primary" type="submit">+</button></form>
   </div>
   <div class="card" style="margin-top:12px">
@@ -399,107 +664,109 @@ function renderDash(){
   <div class="card" style="margin-top:12px"><div class="quote">«${esc(q)}»</div></div>`;
 }
 
-/* ========== RENDER: SUBJECT TAB ========== */
 function renderSubjectTab(sub){
   const today=todayStr();
   const subSessions=state.sessions.filter(s=>s.subject===sub);
   const subMin=subSessions.reduce((a,s)=>a+s.minutes,0);
-  const subToday=state.sessions.filter(s=>s.subject===sub&&s.date===today).reduce((a,s)=>a+s.minutes,0);
+  const subToday=subSessions.filter(s=>s.date===today).reduce((a,s)=>a+s.minutes,0);
   const subStreak=streakOf(state,sub);
   const subMist=state.mistakes.filter(m=>m.subject===sub).sort((a,b)=>a.nextReview.localeCompare(b.nextReview));
   const dueCount=subMist.filter(m=>m.nextReview<=today).length;
-  const subMocks=state.mocks.filter(m=>m.subject===sub).sort((a,b)=>b.date.localeCompare(a.date));
-  const ser=mockSeries(sub);
-  const pred=predict(sub);
-  const weak=weakTasks(sub);
+  const weakTasks=weakTasksBySub(sub);
+  const weakSecs=weakSections(sub);
+  const structure=EXAM_STRUCTURE[sub];
+  const recentSessions=subSessions.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
   return `
-  <div class="skel-box">
-    ${skeletonSVG(state.mascot)}
-    <div class="bubble">${esc(skelLine(sub))}</div>
-  </div>
   <div class="grid">
     <div class="card"><div class="label">Всего</div><div class="big">${(subMin/60).toFixed(1)} ч</div><div class="sub">${subMin} минут</div></div>
     <div class="card"><div class="label">Стрик</div><div class="big">🔥 ${subStreak}</div><div class="sub">${subStreak===1?'день':subStreak<5?'дня':'дней'} по предмету</div></div>
-    <div class="card"><div class="label">Сегодня</div><div class="big">${subToday} мин</div><div class="sub">по предмету</div></div>
+    <div class="card"><div class="label">Сегодня</div><div class="big">${subToday} мин</div></div>
     <div class="card"><div class="label">Повторить</div><div class="big">${dueCount}</div><div class="sub">ошибок due</div></div>
   </div>
-
   <div class="card" style="margin-top:12px">
     <div class="label">Добавить сессию · ${esc(sub)}</div>
-    <form class="row" data-form="session" data-subject="${esc(sub)}">
-      <input name="date" type="date" value="${today}">
-      <input name="minutes" type="number" inputmode="numeric" min="1" placeholder="минут" required>
-      <input name="note" placeholder="заметка">
+    <form class="stack" data-form="session" data-subject="${esc(sub)}">
+      <div class="row" style="margin-top:0"><input name="date" type="date" value="${today}"><input name="minutes" type="number" inputmode="numeric" min="1" placeholder="минут" required></div>
+      <input name="note" placeholder="заметка — как ты сегодня?">
+      <div>
+        <div class="label" style="margin-top:6px">Настроение</div>
+        <div class="mood-row">${MOODS.map(m=>`<button type="button" class="mood-btn" data-act="mood-pick" data-mood="${m.id}" title="${m.label}">${m.emoji}</button>`).join('')}</div>
+        <input type="hidden" name="mood" value="">
+      </div>
       <button class="primary" type="submit">Записать</button>
     </form>
   </div>
-
   <div class="card" style="margin-top:12px">
     <div class="label">Ошибки · ${esc(sub)} (${subMist.length})</div>
     <details style="margin-top:8px"><summary>➕ Добавить ошибку</summary>
       <form class="stack" data-form="mistake" data-subject="${esc(sub)}">
-        <div class="row" style="margin-top:0"><input name="taskNum" inputmode="numeric" placeholder="№ задания"><input name="topic" list="topic-list-${esc(sub)}" placeholder="Тема"></div>
+        <select name="taskNum">${taskNumOptions(sub)}</select>
+        <input name="topic" list="topic-list-${esc(sub)}" placeholder="Тема (авто из раздела)">
         <datalist id="topic-list-${esc(sub)}">${(state.topics[sub]||[]).map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
         <div class="row" style="margin-top:0"><input name="my" placeholder="Мой ответ"><input name="correct" placeholder="Правильный ответ"></div>
         <input name="note" placeholder="Почему ошиблась / что запомнить">
         <button class="primary" type="submit">Добавить</button>
       </form>
     </details>
-    ${subMist.length?`<ul class="list">${subMist.map(m=>{
-      const due=m.nextReview<=today;
-      return `<li class="${due?'due':''}">
-        <div class="mist"><b>${esc(m.topic||'без темы')}</b>${m.taskNum?' · №'+esc(m.taskNum):''}
-        <div class="sub">Твой: ${esc(m.my||'—')} · Верно: ${esc(m.correct||'—')}</div>
-        ${m.note?'<div class="sub">'+esc(m.note)+'</div>':''}
-        <div class="sub">Повтор: ${m.nextReview}${due?' · <b style="color:#7c5cff">пора</b>':''}</div></div>
-        ${due?`<button class="ghost" data-act="review-ok" data-id="${m.id}">помню</button><button class="ghost" data-act="review-fail" data-id="${m.id}">забыла</button>`:''}
-        <button class="x" data-act="mistake-del" data-id="${m.id}">✕</button></li>`}).join('')}</ul>`:'<div class="sub" style="margin-top:8px">Ошибок пока нет.</div>'}
+    ${subMist.length?`<ul class="list">${subMist.map(m=>{const due=m.nextReview<=today;return `<li class="${due?'due':''}">
+      <div class="mist"><b>${esc(m.topic||'без темы')}</b>${m.taskNum?' · №'+esc(m.taskNum):''}
+      <div class="sub">Твой: ${esc(m.my||'—')} · Верно: ${esc(m.correct||'—')}</div>
+      ${m.note?'<div class="sub">'+esc(m.note)+'</div>':''}
+      <div class="sub">Повтор: ${m.nextReview}${due?' · <b style="color:#7c5cff">пора</b>':''}</div></div>
+      ${due?`<button class="ghost" data-act="review-ok" data-id="${m.id}">помню</button><button class="ghost" data-act="review-fail" data-id="${m.id}">забыла</button>`:''}
+      <button class="x" data-act="mistake-del" data-id="${m.id}">✕</button></li>`}).join('')}</ul>`:'<div class="sub" style="margin-top:8px">Ошибок пока нет.</div>'}
   </div>
-
   <div class="card" style="margin-top:12px">
-    <div class="label">Пробники · ${esc(sub)} (${subMocks.length})</div>
-    ${ser.length?`<div style="display:flex;gap:12px;align-items:center;margin-top:8px"><div class="info"><b>${ser[ser.length-1].score}</b>${pred!=null?`<span class="pill">прогноз ${pred}</span>`:''}</div>${sparkline(ser.map(m=>m.score),160,46)}</div>`:''}
-    <details style="margin-top:8px"><summary>➕ Добавить пробник</summary>
-      <form class="stack" data-form="mock" data-subject="${esc(sub)}">
-        <div class="row" style="margin-top:0"><input name="date" type="date" value="${today}"><input name="score" type="number" inputmode="numeric" min="0" max="100" placeholder="балл 0–100" required></div>
-        <input name="note" placeholder="заметка">
-        <details><summary>🔍 Разбор по заданиям</summary>
-          <div id="mock-te-rows-${esc(sub)}"></div>
-          <button type="button" class="ghost" onclick="addMockTERow('${esc(sub)}')" style="margin-top:8px">+ задание</button>
-        </details>
-        <button class="primary" type="submit">Записать</button>
-      </form>
-    </details>
-    ${subMocks.length?`<ul class="list">${subMocks.map(m=>{
-      const d=mockDelta(m);const te=m.taskErrors||[];
-      return `<li style="align-items:flex-start">
-        <div class="mist"><b>${m.score}</b> ${d!=null?`<span class="pill ${d>0?'up':d<0?'down':''}">${d>0?'+'+d:d}</span>`:''}
-        <div class="sub">${m.date}${m.note?' · '+esc(m.note):''}</div>
-        ${te.length?`<div class="te-line">${te.map(x=>`<span class="chip">№${x.num} −${x.lost}<button data-act="mock-te-del" data-mock-id="${m.id}" data-num="${x.num}">×</button></span>`).join('')}</div>`:''}
-        <div class="row" style="margin-top:6px">
-          <input type="number" inputmode="numeric" placeholder="№" data-te-num="${m.id}">
-          <input type="number" inputmode="decimal" step="0.5" placeholder="−баллов" data-te-lost="${m.id}">
-          <button class="ghost" data-act="mock-te-add" data-id="${m.id}">+</button>
-        </div>
-        </div>
-        <button class="x" data-act="mock-del" data-id="${m.id}">✕</button>
-      </li>`}).join('')}</ul>`:'<div class="sub" style="margin-top:8px">Пробников пока нет.</div>'}
+    <div class="label">Последние сессии · ${esc(sub)}</div>
+    ${recentSessions.length?`<ul class="list">${recentSessions.map(s=>`<li>
+      <div class="mist">${s.mood?moodEmoji(s.mood)+' ':''}<b>${s.minutes} мин</b> · <span class="sub">${s.date}</span>${s.note?'<div class="sub">'+esc(s.note)+'</div>':''}</div>
+      <button class="x" data-act="session-del" data-id="${s.id}">✕</button></li>`).join('')}</ul>`:'<div class="sub" style="margin-top:8px">Сессий пока нет.</div>'}
   </div>
-
-  ${weak.length?`<div class="card" style="margin-top:12px">
+  ${structure?`<div class="card" style="margin-top:12px">
+    <div class="label">📋 Структура экзамена · ${esc(sub)}</div>
+    <div class="sub" style="margin-top:6px">Максимальный первичный балл: <b style="color:#e8eaf0">${structure.maxScore}</b></div>
+    <ul class="list" style="margin-top:8px">${structure.sections.map(s=>`<li style="justify-content:space-between"><span>${esc(s.name)}</span><span class="sub">№${s.from}${s.to>s.from?'–'+s.to:''}</span></li>`).join('')}</ul>
+  </div>`:''}
+  ${weakSecs.length?`<div class="card" style="margin-top:12px">
+    <div class="label">Слабые разделы</div>
+    ${weakSecs.map(x=>`<div class="weak-row"><span style="flex:1">${esc(x.name)}</span><span class="pill">${x.count} ошибок</span></div>`).join('')}
+  </div>`:''}
+  ${weakTasks.length?`<div class="card" style="margin-top:12px">
     <div class="label">Слабые задания</div>
-    ${weak.slice(0,10).map(x=>`<div class="weak-row"><span class="weak-num">№${x.num}</span><span>−${x.total} б.</span><span class="sub">${x.count} ${x.count===1?'раз':x.count<5?'раза':'раз'}</span></div>`).join('')}
+    ${weakTasks.slice(0,10).map(x=>{const sec=sectionOf(sub,x.num);return `<div class="weak-row"><span class="weak-num">№${x.num}</span><span style="flex:1">${sec?esc(sec.name):''}</span><span class="pill">${x.count}</span></div>`}).join('')}
   </div>`:''}`;
 }
 
-window.addMockTERow=function(sub){
-  const c=document.getElementById('mock-te-rows-'+sub);if(!c)return;
-  const row=document.createElement('div');row.className='row';row.style.marginTop='6px';
-  row.innerHTML='<input type="number" inputmode="numeric" min="1" placeholder="№ задания" data-mte-num><input type="number" inputmode="decimal" min="0" step="0.5" placeholder="−баллов" data-mte-lost><button type="button" class="x" onclick="this.parentElement.remove()">✕</button>';
-  c.appendChild(row);
-};
+function renderMocks(){
+  const subs=[...new Set(state.mocks.map(m=>m.subject))];
+  const all=state.mocks.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  return `
+  <div class="card">
+    <div class="label">Добавить пробник</div>
+    <form class="stack" data-form="mock">
+      <div class="row" style="margin-top:0"><select name="subject">${subOpts()}</select><input name="date" type="date" value="${todayStr()}"></div>
+      <div class="row" style="margin-top:0"><input name="score" type="number" inputmode="numeric" min="0" max="100" placeholder="балл 0–100" required><input name="note" placeholder="заметка"></div>
+      <button class="primary" type="submit">Записать</button>
+    </form>
+  </div>
+  ${subs.length?`<div class="card" style="margin-top:12px"><div class="label">Динамика</div>
+    ${subs.map(sub=>{const ser=mockSeries(sub);const last=ser[ser.length-1];const delta=mockDelta(last);const pred=predict(sub);return `<div class="subject">
+      <div class="info"><b>${esc(sub)}</b> <span class="sub">· ${last.score}</span>
+        ${delta!=null?`<span class="pill ${delta>0?'up':delta<0?'down':''}">${delta>0?'▲ +'+delta:delta<0?'▼ '+delta:'● 0'}</span>`:''}
+        ${pred!=null?`<span class="pill">прогноз ${pred}</span>`:''}
+      </div>
+      ${sparkline(ser.map(m=>m.score),160,46)}
+    </div>`}).join('')}
+  </div>`:''}
+  <div class="card" style="margin-top:12px">
+    <div class="label">Все пробники (${state.mocks.length})</div>
+    ${all.length?`<ul class="list">${all.map(m=>{const d=mockDelta(m);return `<li>
+      <div class="mist"><b>${esc(m.subject)}</b> · <b>${m.score}</b> ${d!=null?`<span class="pill ${d>0?'up':d<0?'down':''}">${d>0?'+'+d:d}</span>`:''}
+      <div class="sub">${m.date}${m.note?' · '+esc(m.note):''}</div></div>
+      <button class="x" data-act="mock-del" data-id="${m.id}">✕</button></li>`}).join('')}</ul>`:'<div class="sub" style="margin-top:8px">Пробников пока нет. Запиши первый!</div>'}
+  </div>`;
+}
 
-/* ========== RENDER: PROGRESS ========== */
 function renderProgress(){
   const xp=calcXP(), L=levelInfo(xp);
   const preds=state.subjects.map(s=>predict(s)).filter(v=>v!=null);
@@ -507,34 +774,21 @@ function renderProgress(){
   const wNow=weekMinutes(0), wPrev=weekMinutes(1), wDelta=wNow-wPrev;
   const byDate={};state.sessions.forEach(s=>{byDate[s.date]=(byDate[s.date]||0)+s.minutes});
   let cells=[];for(let i=90;i>=0;i--){const d=addDays(todayStr(),-i);const m=byDate[d]||0;const lvl=m===0?0:m<30?1:m<60?2:m<120?3:4;cells.push(`<div class="hc l${lvl}" title="${d}: ${m} мин"></div>`)}
-  const subj=[];
-  state.subjects.forEach(sub=>{
-    const mins=sumMin(state,sub);const ser=mockSeries(sub);
-    if(mins===0&&!ser.length)return;
-    const last=ser.length?ser[ser.length-1].score:null;const delta=last!=null?mockDelta(ser[ser.length-1]):null;
-    subj.push({sub,mins,last,delta,pred:predict(sub)});
-  });
-  const maxMin=Math.max(...subj.map(x=>x.mins),1);
+  const hints=smartHints();
   return `
-  <div class="skel-line-small">${esc(skelLine('progress'))}</div>
   <div class="grid">
     <div class="card"><div class="label">Уровень</div><div class="big">⚡ ${L.lvl}</div><div class="lvlbar"><div style="width:${Math.min(L.cur/L.need*100,100)}%"></div></div><div class="sub">${xp} XP</div></div>
     <div class="card"><div class="label">Готовность</div><div class="big">${readiness!=null?readiness+' / 100':'—'}</div><div class="sub">${readiness!=null?'средний прогноз':'запиши пробники'}</div></div>
     <div class="card"><div class="label">За 7 дней</div><div class="big">${(wNow/60).toFixed(1)} ч</div><div class="sub ${wDelta>0?'up':wDelta<0?'down':''}">${wDelta>0?'▲ +'+Math.round(wDelta)+' мин':wDelta<0?'▼ '+Math.round(wDelta)+' мин':'без изменений'}</div></div>
   </div>
+  ${hints.length?`<div class="card" style="margin-top:12px">
+    <div class="label">💡 Что подтянуть</div>
+    ${hints.map(h=>`<div class="hint-card"><b>${esc(h.subject)}</b> · ${esc(h.section)} <span class="pill">${h.count} ошибок</span><div class="tip">${esc(h.tip)}</div></div>`).join('')}
+  </div>`:''}
   <div class="card" style="margin-top:12px">
     <div class="label">Активность за 13 недель</div>
     <div class="heat">${cells.join('')}</div>
     <div class="sub" style="margin-top:8px">чем ярче — тем больше минут</div>
-  </div>
-  <div class="card" style="margin-top:12px">
-    <div class="label">По предметам</div>
-    ${subj.length?subj.map(x=>`<div class="subject">
-      <div class="info"><b>${esc(x.sub)}</b>${x.pred!=null?`<span class="pill">прогноз ${x.pred}</span>`:''}${x.delta!=null?`<span class="pill ${x.delta>0?'up':x.delta<0?'down':''}">${x.delta>0?'▲ +'+x.delta:x.delta<0?'▼ '+x.delta:'● 0'}</span>`:''}
-        <div class="hours">${(x.mins/60).toFixed(1)} ч${x.last!=null?' · последний '+x.last:''}</div>
-        <div class="bar"><div style="width:${Math.min(x.mins/maxMin*100,100)}%"></div></div>
-      </div>
-    </div>`).join(''):'<div class="sub" style="margin-top:8px">Пока нет данных</div>'}
   </div>
   <div class="card" style="margin-top:12px">
     <div class="label">Ачивки (${Object.keys(state.unlocked).length}/${ACH.length})</div>
@@ -542,15 +796,13 @@ function renderProgress(){
   </div>`;
 }
 
-/* ========== RENDER: GOALS ========== */
 function renderGoals(){
   return `
-  <div class="skel-line-small">${esc(skelLine('goals'))}</div>
   <div class="card">
     <div class="label">Новая цель</div>
     <form class="stack" data-form="goal">
       <input name="title" placeholder="Например: 200 задач за месяц" required>
-      <div class="row" style="margin-top:0"><input name="target" type="number" inputmode="numeric" min="1" placeholder="Цель (число)" required><input name="unit" placeholder="ед."></div>
+      <div class="row" style="margin-top:0"><input name="target" type="number" inputmode="numeric" min="1" placeholder="Цель" required><input name="unit" placeholder="ед."></div>
       <div class="row" style="margin-top:0"><input name="deadline" type="date"><button class="primary" type="submit">Добавить</button></div>
     </form>
   </div>
@@ -559,7 +811,6 @@ function renderGoals(){
     <div class="bar"><div style="width:${pct}%"></div></div></div>`}).join(''):'<div class="card" style="margin-top:12px"><div class="sub">Целей пока нет</div></div>'}`;
 }
 
-/* ========== RENDER: WRAPPED ========== */
 function wrappedStats(){
   const today=todayStr();
   const now=new Date();
@@ -576,16 +827,16 @@ function wrappedStats(){
   const bySub={};ws.forEach(s=>{bySub[s.subject]=(bySub[s.subject]||0)+s.minutes});
   const bestSub=Object.entries(bySub).sort((a,b)=>b[1]-a[1])[0];
   const weekReviews=state.mistakes.reduce((a,m)=>a+((m.history||[]).filter(h=>h.date>=mon&&h.date<=sun).length),0);
-  return{mon,sun,totalMin,totalH:(totalMin/60).toFixed(1),sessions:ws.length,daysActive:Object.keys(byDate).length,bestDay:bestDay?{date:bestDay[0],min:bestDay[1]}:null,bestSub:bestSub?bestSub[0]:null,bestSubMin:bestSub?bestSub[1]:0,weekMocks:wm.length,weekReviews,delta:totalMin-prevMin,prevH:(prevMin/60).toFixed(1),streak:streakOf(state)};
+  return{mon,sun,totalMin,totalH:(totalMin/60).toFixed(1),daysActive:Object.keys(byDate).length,bestDay:bestDay?{date:bestDay[0],min:bestDay[1]}:null,bestSub:bestSub?bestSub[0]:null,bestSubMin:bestSub?bestSub[1]:0,weekMocks:wm.length,weekReviews,delta:totalMin-prevMin,prevH:(prevMin/60).toFixed(1),streak:streakOf(state)};
 }
 function wrappedTitle(w){
-  if(w.totalMin===0) return 'Спящая красавица 😴';
-  if(w.daysActive>=6) return 'Машина без тормозов 🔥';
-  if(w.streak>=7) return 'Икона стрика 👑';
-  if(w.delta>120) return 'Разгоняющаяся ракета 🚀';
-  if(w.delta<-120) return 'Расслабон недели 🛋️';
-  if(w.weekMocks>=3) return 'Пробник-маньячка 🧪';
-  if(w.totalMin>=600) return 'Трудяга 💪';
+  if(w.totalMin===0)return 'Спящая красавица 😴';
+  if(w.daysActive>=6)return 'Машина без тормозов 🔥';
+  if(w.streak>=7)return 'Икона стрика 👑';
+  if(w.delta>120)return 'Разгоняющаяся ракета 🚀';
+  if(w.delta<-120)return 'Расслабон недели 🛋️';
+  if(w.weekMocks>=3)return 'Пробник-маньячка 🧪';
+  if(w.totalMin>=600)return 'Трудяга 💪';
   return 'Стабильность — признак мастерства ✨';
 }
 function renderWrapped(){
@@ -593,66 +844,44 @@ function renderWrapped(){
   const title=wrappedTitle(w);
   const dayName=d=>{const n=new Date(d+'T00:00:00').getDate();const m=new Date(d+'T00:00:00').toLocaleString('ru',{month:'short'});return n+' '+m};
   return `
-  <div class="skel-line-small">${esc(skelLine('wrapped'))}</div>
   <div class="wrap-hero">
     <div class="wperiod">${dayName(w.mon)} — ${dayName(w.sun)}</div>
     <h2>Твоя неделя</h2>
     <div class="wbig">${w.totalH} ч</div>
     <div class="wsub">${w.delta>=0?'+':''}${Math.round(w.delta)} мин к прошлой неделе</div>
   </div>
-  <div class="wrap-title">
-    <div class="tt">Титул недели</div>
-    <div class="tn">${title}</div>
-  </div>
+  <div class="wrap-title"><div class="tt">Титул недели</div><div class="tn">${title}</div></div>
   <div class="grid">
     <div class="card"><div class="label">Стрик</div><div class="big">🔥 ${w.streak}</div><div class="sub">${w.streak===1?'день':w.streak<5?'дня':'дней'} подряд</div></div>
-    <div class="card"><div class="label">Активных дней</div><div class="big">${w.daysActive}/7</div><div class="sub">за неделю</div></div>
-    <div class="card"><div class="label">Любимый предмет</div><div class="big">${w.bestSub?esc(w.bestSub):'—'}</div><div class="sub">${w.bestSub?(w.bestSubMin/60).toFixed(1)+' ч':'нет данных'}</div></div>
+    <div class="card"><div class="label">Активных дней</div><div class="big">${w.daysActive}/7</div></div>
+    <div class="card"><div class="label">Любимый предмет</div><div class="big" style="font-size:18px">${w.bestSub?esc(w.bestSub):'—'}</div><div class="sub">${w.bestSub?(w.bestSubMin/60).toFixed(1)+' ч':'нет данных'}</div></div>
     <div class="card"><div class="label">Лучший день</div><div class="big">${w.bestDay?w.bestDay.min+' мин':'—'}</div><div class="sub">${w.bestDay?dayName(w.bestDay.date):'нет данных'}</div></div>
-    <div class="card"><div class="label">Пробников</div><div class="big">${w.weekMocks}</div><div class="sub">за неделю</div></div>
-    <div class="card"><div class="label">Повторено ошибок</div><div class="big">${w.weekReviews}</div><div class="sub">за неделю</div></div>
+    <div class="card"><div class="label">Пробников</div><div class="big">${w.weekMocks}</div></div>
+    <div class="card"><div class="label">Повторено ошибок</div><div class="big">${w.weekReviews}</div></div>
   </div>
-  <div class="row" style="margin-top:12px">
-    <button class="primary" data-act="wrapped-copy" style="flex:1">📋 Скопировать как текст</button>
-  </div>
-  <div class="card" style="margin-top:12px">
-    <div class="label">Прошлая неделя</div>
-    <div class="sub" style="margin-top:6px">${w.prevH} ч · ${w.delta>=0?'ты улучшилась 🎉':'можно лучше 💪'}</div>
-  </div>`;
+  <div class="row" style="margin-top:12px"><button class="primary" data-act="wrapped-copy" style="flex:1">📋 Скопировать как текст</button></div>`;
 }
 
-/* ========== RENDER: SETTINGS ========== */
 function renderSettings(){
   const notifStatus=('Notification' in window)?Notification.permission:'unsupported';
   return `
-  <div class="skel-line-small">${esc(skelLine('settings'))}</div>
   <div class="card">
     <div class="label">Экзамен и день</div>
-    <form class="stack" data-form="exam">
-      <div class="row" style="margin-top:0"><input name="date" type="date" value="${state.examDate||''}"><button class="primary" type="submit">Дата экзамена</button></div>
-    </form>
-    <form class="row" data-form="dailygoal" style="margin-top:8px">
-      <input name="minutes" type="number" inputmode="numeric" min="1" value="${state.dailyGoal}">
-      <button class="primary" type="submit">Цель на день (мин)</button>
-    </form>
+    <form class="stack" data-form="exam"><div class="row" style="margin-top:0"><input name="date" type="date" value="${state.examDate||''}"><button class="primary" type="submit">Дата экзамена</button></div></form>
+    <form class="row" data-form="dailygoal" style="margin-top:8px"><input name="minutes" type="number" inputmode="numeric" min="1" value="${state.dailyGoal}"><button class="primary" type="submit">Цель на день</button></form>
   </div>
   <div class="card" style="margin-top:12px">
     <div class="label">Уведомления</div>
-    <div class="sub" style="margin-top:6px">Скелет будет напоминать в выбранное время, если ты сегодня не занималась.</div>
+    <div class="sub" style="margin-top:6px">Скелет напоминает в выбранное время, если сегодня не занималась.</div>
     <div class="row" style="margin-top:8px">
       <input name="notifTime" type="time" value="${state.notifTime}" data-form="notif-time" style="flex:1">
-      ${state.notifEnabled&&notifStatus==='granted'
-        ?`<button class="ghost" data-act="notif-off">Выключить</button>`
-        :`<button class="primary" data-act="notif-on">Включить</button>`}
+      ${state.notifEnabled&&notifStatus==='granted'?`<button class="ghost" data-act="notif-off">Выключить</button>`:`<button class="primary" data-act="notif-on">Включить</button>`}
     </div>
-    <div class="sub" style="margin-top:8px">${notifStatus==='unsupported'?'⚠ Браузер не поддерживает уведомления.':notifStatus==='denied'?'❌ Уведомления запрещены в настройках браузера для этого сайта.':'✅ Работают, пока сайт открыт в браузере. Для фоновых нужно установить сайт как PWA (Поделиться → На экран «Домой»).'}</div>
+    <div class="sub" style="margin-top:8px">${notifStatus==='unsupported'?'⚠ Не поддерживается':notifStatus==='denied'?'❌ Запрещено в браузере':'✅ Работают, пока сайт открыт'}</div>
   </div>
   <div class="card" style="margin-top:12px">
     <div class="label">Скелет</div>
-    <div class="row" style="margin-top:8px">
-      <button class="primary" data-act="open-wardrobe" style="flex:1">👗 Нарядить</button>
-      <button class="ghost" data-act="reset-mascot">Сбросить</button>
-    </div>
+    <div class="row" style="margin-top:8px"><button class="primary" data-act="open-wardrobe" style="flex:1">👗 Нарядить</button><button class="ghost" data-act="reset-mascot">Сбросить</button></div>
   </div>
   <div class="card" style="margin-top:12px">
     <div class="label">Бэкап</div>
@@ -660,35 +889,25 @@ function renderSettings(){
       <button class="primary" data-act="export">⬇ Экспорт</button>
       <label class="ghost" style="flex:1;text-align:center;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:42px">⬆ Импорт<input type="file" accept=".json" data-act="import-file" style="display:none"></label>
     </div>
-    <div class="sub" style="margin-top:8px">На телефоне браузер может снести данные — делай экспорт иногда.</div>
   </div>`;
 }
 
-/* ========== MODAL ========== */
-const HAT_NAMES={none:'без шляпы', 'top-hat':'цилиндр', cap:'кепка', crown:'корона', ushanka:'ушанка', pirate:'пиратская'};
-const MOUTH_NAMES={none:'без', cigar:'сигара', cigarette:'сигарета', vape:'вейп'};
-const NECK_NAMES={none:'без', chain:'цепь', 'heavy-chain':'тяжёлая цепь'};
-const EYES_NAMES={none:'обычные', sunglasses:'очки', eyepatch:'повязка'};
 function renderModal(){
-  if(modal!=='wardrobe') return '';
+  if(modal!=='wardrobe')return '';
   const m=state.mascot;
-  return `<div class="modal-overlay">
-    <div class="modal">
-      <h3>👗 Нарядить скелета</h3>
-      <div class="center" style="margin-bottom:12px">${skeletonSVG(m)}</div>
-      <div class="stack">
-        <div><div class="label">Шляпа</div><div class="chip-list">${Object.keys(HAT_NAMES).map(h=>`<button class="chip ${m.hat===h?'active':''}" data-act="mascot-set" data-field="hat" data-value="${h}">${HAT_NAMES[h]}</button>`).join('')}</div></div>
-        <div><div class="label">Рот</div><div class="chip-list">${Object.keys(MOUTH_NAMES).map(x=>`<button class="chip ${m.mouth===x?'active':''}" data-act="mascot-set" data-field="mouth" data-value="${x}">${MOUTH_NAMES[x]}</button>`).join('')}</div></div>
-        <div><div class="label">Шея</div><div class="chip-list">${Object.keys(NECK_NAMES).map(x=>`<button class="chip ${m.neck===x?'active':''}" data-act="mascot-set" data-field="neck" data-value="${x}">${NECK_NAMES[x]}</button>`).join('')}</div></div>
-        <div><div class="label">Глаза</div><div class="chip-list">${Object.keys(EYES_NAMES).map(x=>`<button class="chip ${m.eyes===x?'active':''}" data-act="mascot-set" data-field="eyes" data-value="${x}">${EYES_NAMES[x]}</button>`).join('')}</div></div>
-        <div><div class="label">Серьга</div><div class="chip-list"><button class="chip ${m.earring?'active':''}" data-act="mascot-set" data-field="earring" data-value="${m.earring?'0':'1'}">${m.earring?'есть':'нет'}</button></div></div>
-      </div>
-      <button class="primary" data-act="modal-close" style="margin-top:14px;width:100%">Готово</button>
+  return `<div class="modal-overlay"><div class="modal">
+    <h3>👗 Нарядить скелета</h3>
+    <div class="stack">
+      <div><div class="label">Шляпа</div><div class="chip-list">${Object.keys(HAT_NAMES).map(h=>`<button class="chip ${m.hat===h?'active':''}" data-act="mascot-set" data-field="hat" data-value="${h}">${HAT_NAMES[h]}</button>`).join('')}</div></div>
+      <div><div class="label">Рот</div><div class="chip-list">${Object.keys(MOUTH_NAMES).map(x=>`<button class="chip ${m.mouth===x?'active':''}" data-act="mascot-set" data-field="mouth" data-value="${x}">${MOUTH_NAMES[x]}</button>`).join('')}</div></div>
+      <div><div class="label">Шея</div><div class="chip-list">${Object.keys(NECK_NAMES).map(x=>`<button class="chip ${m.neck===x?'active':''}" data-act="mascot-set" data-field="neck" data-value="${x}">${NECK_NAMES[x]}</button>`).join('')}</div></div>
+      <div><div class="label">Глаза</div><div class="chip-list">${Object.keys(EYES_NAMES).map(x=>`<button class="chip ${m.eyes===x?'active':''}" data-act="mascot-set" data-field="eyes" data-value="${x}">${EYES_NAMES[x]}</button>`).join('')}</div></div>
+      <div><div class="label">Серьга</div><div class="chip-list"><button class="chip ${m.earring?'active':''}" data-act="mascot-set" data-field="earring" data-value="${m.earring?'0':'1'}">${m.earring?'есть':'нет'}</button></div></div>
     </div>
-  </div>`;
+    <button class="primary" data-act="modal-close" style="margin-top:14px;width:100%">Готово</button>
+  </div></div>`;
 }
 
-/* ========== MAIN RENDER ========== */
 function render(){
   const newly=checkAchievements();
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
@@ -696,20 +915,21 @@ function render(){
   document.getElementById('total').textContent=(total/60).toFixed(1)+' ч всего';
   const app=document.getElementById('app');
   let html='';
-  if(tab==='dash') html=renderDash();
-  else if(['Русский','Английский','Общество'].includes(tab)) html=renderSubjectTab(tab);
-  else if(tab==='progress') html=renderProgress();
-  else if(tab==='goals') html=renderGoals();
-  else if(tab==='wrapped') html=renderWrapped();
-  else if(tab==='settings') html=renderSettings();
+  if(tab==='dash')html=renderDash();
+  else if(['Русский','Английский','Общество'].includes(tab))html=renderSubjectTab(tab);
+  else if(tab==='mocks')html=renderMocks();
+  else if(tab==='progress')html=renderProgress();
+  else if(tab==='goals')html=renderGoals();
+  else if(tab==='wrapped')html=renderWrapped();
+  else if(tab==='settings')html=renderSettings();
   app.innerHTML=html+renderModal();
-  if(newly.length){setTimeout(()=>{confetti();newly.forEach(a=>toast('🏆 Ачивка: '+a.name+' '+a.icon))},120)}
+  applyMascotToBody();
+  if(newly.length){setTimeout(()=>{confetti();newly.forEach(a=>{toast('🏆 Ачивка: '+a.name+' '+a.icon);skelReact('ach')})},120)}
 }
 
 function confetti(){const c=document.createElement('div');c.className='confetti-layer';document.body.appendChild(c);const colors=['#7c5cff','#ff6b9d','#4ade80','#facc15','#38bdf8','#fb923c'];for(let i=0;i<44;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.background=colors[Math.floor(Math.random()*colors.length)];p.style.animationDelay=(Math.random()*0.3)+'s';p.style.animationDuration=(0.9+Math.random()*0.7)+'s';p.style.transform='rotate('+Math.random()*360+'deg)';c.appendChild(p)}setTimeout(()=>c.remove(),1900)}
 function toast(msg){const t=document.createElement('div');t.className='toast';t.innerHTML=msg;document.body.appendChild(t);setTimeout(()=>t.classList.add('show'),10);setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),300)},2600)}
 
-/* ========== NOTIFICATIONS ========== */
 function requestNotif(){
   if(!('Notification' in window)){toast('Браузер не поддерживает');return;}
   if(Notification.permission==='granted'){state.notifEnabled=true;save();setupNotifTimer();render();toast('✅ Уведомления включены');return;}
@@ -732,54 +952,46 @@ function checkNotif(){
   if(cur===state.notifTime&&state.notifLastDate!==today){
     state.notifLastDate=today;save();
     const hasToday=state.sessions.some(s=>s.date===today&&s.minutes>0);
-    if(!hasToday) new Notification('💀 Скелет орёт',{body:'Ты че, блядь, не занималась сегодня? Иди учись!'});
+    if(!hasToday)new Notification('💀 Скелет орёт',{body:'Ты че, блядь, не занималась сегодня? Иди учись!'});
     else new Notification('💀 Скелет',{body:'Молодец, сучка! Продолжай в том же духе.'});
   }
 }
 
-/* ========== EVENTS ========== */
 const app=document.getElementById('app');
 app.addEventListener('click',e=>{
   if(e.target.classList&&e.target.classList.contains('modal-overlay')){modal=null;render();return;}
   const t=e.target.closest('[data-act]');if(!t)return;
   const act=t.dataset.act, id=t.dataset.id;
+  if(act==='mood-pick'){
+    const picker=t.closest('.mood-row');
+    if(!picker)return;
+    picker.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('active'));
+    t.classList.add('active');
+    const form=picker.closest('form');
+    const hidden=form&&form.querySelector('input[name="mood"]');
+    if(hidden)hidden.value=t.dataset.mood;
+    return;
+  }
   if(act==='modal-close'){modal=null;render();}
   else if(act==='open-wardrobe'){modal='wardrobe';render();}
   else if(act==='mascot-set'){
     const f=t.dataset.field,v=t.dataset.value;
-    if(f==='earring') state.mascot.earring=(v==='1');
+    if(f==='earring')state.mascot.earring=(v==='1');
     else state.mascot[f]=v;
-    save();render();
+    save();applyMascotToBody();render();
   }
-  else if(act==='reset-mascot'){state.mascot={hat:'none',mouth:'none',neck:'none',eyes:'none',earring:false};save();render();toast('Скелет раздет 💀');}
-  else if(act==='notif-on') requestNotif();
+  else if(act==='reset-mascot'){state.mascot={hat:'none',mouth:'none',neck:'none',eyes:'none',earring:false};save();applyMascotToBody();render();toast('Скелет раздет 💀');}
+  else if(act==='notif-on')requestNotif();
   else if(act==='notif-off'){state.notifEnabled=false;if(notifTimer)clearInterval(notifTimer);notifTimer=null;save();render();toast('Уведомления выключены');}
-  else if(act==='task-toggle'){const x=state.tasks.find(v=>v.id===id);if(x){x.done=!x.done;save();render()}}
+  else if(act==='task-toggle'){const x=state.tasks.find(v=>v.id===id);if(x){x.done=!x.done;save();render();skelReact('task')}}
   else if(act==='task-del'){state.tasks=state.tasks.filter(v=>v.id!==id);save();render()}
   else if(act==='mistake-del'){state.mistakes=state.mistakes.filter(v=>v.id!==id);save();render()}
   else if(act==='session-del'){state.sessions=state.sessions.filter(v=>v.id!==id);save();render()}
   else if(act==='mock-del'){state.mocks=state.mocks.filter(v=>v.id!==id);save();render()}
   else if(act==='goal-del'){state.goals=state.goals.filter(v=>v.id!==id);save();render()}
   else if(act==='goal-inc'){const x=state.goals.find(v=>v.id===id);if(x){x.current++;save();render()}}
-  else if(act==='review-ok'){review(id,true)}
-  else if(act==='review-fail'){review(id,false)}
-  else if(act==='mock-te-add'){
-    const numEl=document.querySelector(`input[data-te-num="${id}"]`);
-    const lostEl=document.querySelector(`input[data-te-lost="${id}"]`);
-    if(!numEl||!lostEl)return;
-    const num=parseInt(numEl.value,10), lost=parseFloat(lostEl.value);
-    if(!num||num<1||isNaN(lost)||lost<=0){toast('Введи номер задания и −баллов');return}
-    const m=state.mocks.find(x=>x.id===id);if(!m)return;
-    m.taskErrors=m.taskErrors||[];
-    const ex=m.taskErrors.findIndex(x=>x.num===num);
-    if(ex>=0)m.taskErrors[ex].lost=lost;else m.taskErrors.push({num,lost});
-    save();render();
-  }
-  else if(act==='mock-te-del'){
-    const m=state.mocks.find(x=>x.id===t.dataset.mockId);if(!m||!m.taskErrors)return;
-    m.taskErrors=m.taskErrors.filter(x=>x.num!==parseInt(t.dataset.num,10));
-    save();render();
-  }
+  else if(act==='review-ok'){review(id,true);skelReact('mistake')}
+  else if(act==='review-fail'){review(id,false);skelReact('mistake')}
   else if(act==='export'){
     const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
     const url=URL.createObjectURL(blob);
@@ -790,16 +1002,24 @@ app.addEventListener('click',e=>{
   else if(act==='wrapped-copy'){
     const w=wrappedStats(), title=wrappedTitle(w);
     const text=`📓 ЕГЭ-трекер — моя неделя\n\n⏱ ${w.totalH} ч учёбы (${w.delta>=0?'+':''}${Math.round(w.delta)} мин к прошлой)\n🔥 Стрик: ${w.streak} дней\n📅 Активных дней: ${w.daysActive}/7\n📚 Любимый предмет: ${w.bestSub||'—'}\n📝 Пробников: ${w.weekMocks}\n🔁 Повторено ошибок: ${w.weekReviews}\n🎯 Титул недели: ${title}`;
-    if(navigator.clipboard&&navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(()=>toast('📋 Скопировано'),()=>toast('Не получилось 😢'));
-    }else toast('Не получилось 😢');
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>toast('📋 Скопировано'),()=>toast('Не получилось 😢'));}
+    else toast('Не получилось 😢');
   }
 });
 
 app.addEventListener('change',e=>{
-  if(e.target.dataset.form==='notif-time'){
-    state.notifTime=e.target.value||'19:00';save();toast('⏰ Напоминание в '+state.notifTime);
+  if(e.target.name==='taskNum'&&e.target.closest('form[data-form="mistake"]')){
+    const form=e.target.closest('form');
+    const sub=form.dataset.subject;
+    const num=parseInt(e.target.value,10);
+    if(!num||!sub)return;
+    const sec=sectionOf(sub,num);
+    if(sec){
+      const topicEl=form.querySelector('input[name="topic"]');
+      if(topicEl&&!topicEl.value)topicEl.value=sec.name;
+    }
   }
+  if(e.target.dataset.form==='notif-time'){state.notifTime=e.target.value||'19:00';save();toast('⏰ Напоминание в '+state.notifTime);}
   if(e.target.dataset.act==='import-file'&&e.target.files[0]){
     const file=e.target.files[0];
     const reader=new FileReader();
@@ -827,46 +1047,37 @@ app.addEventListener('submit',e=>{
   const forceSub=f.dataset.subject;
   if(type==='session'){
     const m=parseInt(d.minutes,10);if(!m||m<1)return;
-    const subject=forceSub||d.subject;
-    if(!subject)return;
-    state.sessions.push({id:uid(),date:d.date||today,subject,minutes:m,note:d.note||''});
-    if((d.date||today)===today&&beforeTodayMin<state.dailyGoal&&beforeTodayMin+m>=state.dailyGoal){
-      setTimeout(()=>{confetti();toast('🎉 Дневная цель взята!')},150);
-    }
+    const subject=forceSub||d.subject;if(!subject)return;
+    state.sessions.push({id:uid(),date:d.date||today,subject,minutes:m,note:d.note||'',mood:d.mood||''});
+    skelReact('session');
+    if((d.date||today)===today&&beforeTodayMin<state.dailyGoal&&beforeTodayMin+m>=state.dailyGoal){setTimeout(()=>{confetti();toast('🎉 Дневная цель взята!')},150);}
   }
-  else if(type==='task'){if(!d.title.trim())return;state.tasks.push({id:uid(),date:today,title:d.title.trim(),done:false})}
+  else if(type==='task'){if(!d.title.trim())return;state.tasks.push({id:uid(),date:today,title:d.title.trim(),done:false});skelReact('task')}
   else if(type==='mistake'){
-    const sub=forceSub||d.subject;
-    if(!sub)return;
+    const sub=forceSub||d.subject;if(!sub)return;
     const topic=(d.topic||'').trim();
     if(topic&&state.topics[sub]&&!state.topics[sub].includes(topic))state.topics[sub].push(topic);
     state.mistakes.push({id:uid(),subject:sub,topic,taskNum:d.taskNum||'',my:d.my||'',correct:d.correct||'',note:d.note||'',created:today,stage:0,nextReview:addDays(today,1),history:[]});
+    skelReact('mistake');
   }
   else if(type==='mock'){
     const sc=parseInt(d.score,10);if(isNaN(sc)||sc<0||sc>100)return;
-    const sub=forceSub||d.subject;
-    if(!sub)return;
-    const taskErrors=[];
-    const container=document.getElementById('mock-te-rows-'+sub);
-    if(container){
-      container.querySelectorAll('[data-mte-num]').forEach(inp=>{
-        const row=inp.closest('.row');if(!row)return;
-        const num=parseInt(inp.value,10);
-        const lost=parseFloat(row.querySelector('[data-mte-lost]').value);
-        if(num>0&&!isNaN(lost)&&lost>0)taskErrors.push({num,lost});
-      });
-    }
-    state.mocks.push({id:uid(),subject:sub,date:d.date||today,score:sc,note:d.note||'',taskErrors});
+    const sub=forceSub||d.subject;if(!sub)return;
+    state.mocks.push({id:uid(),subject:sub,date:d.date||today,score:sc,note:d.note||''});
+    save();render();
+    setTimeout(()=>{skelSay(mockRoastLine(),4500)},200);
+    return;
   }
   else if(type==='dailygoal'){const m=parseInt(d.minutes,10);if(m>0)state.dailyGoal=m}
   else if(type==='exam'){state.examDate=d.date||''}
-  else if(type==='goal'){const tg=parseInt(d.target,10);if(!d.title.trim()||!tg)return;state.goals.push({id:uid(),title:d.title.trim(),target:tg,current:0,unit:d.unit||'',deadline:d.deadline||''})}
+  else if(type==='goal'){const tg=parseInt(d.target,10);if(!d.title.trim()||!tg)return;state.goals.push({id:uid(),title:d.title.trim(),target:tg,current:0,unit:d.unit||'',deadline:d.deadline||''});skelReact('goal')}
   save();render();
 });
 
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tab;render()}));
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tab;render();skelReact('tab')}));
 setupNotifTimer();
 render();
+skelInit();
 </script>
 </body>
 </html>
