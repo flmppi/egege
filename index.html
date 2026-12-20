@@ -104,7 +104,7 @@ details[open] summary::before{content:'▾ '}
 
 /* ===== СКЕЛЕТ ===== */
 #skeleton-stage{position:fixed;left:0;right:0;bottom:0;height:220px;pointer-events:none;z-index:50;overflow:visible}
-#skeleton-actor{position:absolute;bottom:0;left:0;width:140px;height:224px;will-change:transform;transition:transform .6s ease;transform-origin:bottom center}
+#skeleton-actor{position:absolute;bottom:0;left:0;width:140px;height:224px;will-change:transform;transition:transform .6s ease;transform-origin:bottom center;pointer-events:auto;cursor:pointer}
 #skeleton-actor svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 14px #7c5cff55)}
 #skeleton-actor .skel-arm-l{transform-origin:74px 98px}
 #skeleton-actor .skel-arm-r{transform-origin:126px 98px}
@@ -132,6 +132,11 @@ details[open] summary::before{content:'▾ '}
 #skeleton-actor.running .skel-ribs{animation:head-bob .25s infinite}
 #skeleton-actor.idle .skel-head{animation:head-bob 3s infinite}
 #skeleton-actor .skel-eye-glow{animation:eye-glow 2s infinite}
+#skeleton-actor.angry{animation:angry-shake .12s infinite}
+@keyframes angry-shake{0%,100%{transform:translateX(var(--tx,0)) rotate(-2deg)}50%{transform:translateX(calc(var(--tx,0) + 3px)) rotate(2deg)}}
+#skeleton-actor.angry .skel-eye-glow{fill:#ff3333 !important;opacity:1 !important}
+#skeleton-actor.angry svg{filter:drop-shadow(0 0 22px #ff3333aa)}
+#skeleton-actor.offended{opacity:.15;transition:opacity .5s}
 #skeleton-bubble{position:absolute;bottom:210px;left:0;max-width:240px;min-width:100px;background:#171a21;border:1px solid #2a2340;border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.4;color:#e8eaf0;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;pointer-events:none;z-index:60;box-shadow:0 8px 30px #0008}
 #skeleton-bubble.show{opacity:1;transform:translateY(0)}
 #skeleton-bubble::after{content:"";position:absolute;bottom:-8px;left:30px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:8px solid #2a2340}
@@ -503,9 +508,10 @@ function applyMascotToBody(){
 
 const actorEl=document.getElementById('skeleton-actor');
 const bubbleEl=document.getElementById('skeleton-bubble');
-let skelState={x:40,dir:1,mode:'idle',target:null,timer:null,talkTimer:null};
+let skelState={x:40,dir:1,mode:'idle',target:null,timer:null,talkTimer:null,pokeCount:0,pokeResetTimer:null,offendedTimer:null};
+
 function skelBounds(){const w=document.getElementById('skeleton-stage').clientWidth;const aw=actorEl.offsetWidth||140;return{min:8,max:Math.max(8,w-aw-8)}}
-function skelSetX(x,flip){skelState.x=x;actorEl.style.transform=`translateX(${x}px) scaleX(${flip?-1:1})`}
+function skelSetX(x,flip){skelState.x=x;actorEl.style.setProperty('--tx',x+'px');actorEl.style.transform=`translateX(${x}px) scaleX(${flip?-1:1})`}
 function skelWalkTo(target,speed){
   skelState.target=target;
   skelState.mode=speed==='run'?'run':'walk';
@@ -531,6 +537,7 @@ function skelStop(){
   actorEl.classList.add('idle');
 }
 function skelSay(text,ms=3500){
+  if(actorEl.classList.contains('offended'))return;
   bubbleEl.textContent=text;
   const stageW=document.getElementById('skeleton-stage').clientWidth;
   const bubbleW=Math.min(240,stageW-16);
@@ -544,16 +551,69 @@ function skelSay(text,ms=3500){
 }
 function skelRoam(){
   if(skelState.timer||skelState.mode==='run')return;
+  if(actorEl.classList.contains('offended'))return;
   const b=skelBounds();
   if(Math.random()<0.15){skelStop();return;}
   const target=Math.floor(Math.random()*(b.max-b.min)+b.min);
   const speed=Math.random()<0.22?'run':'walk';
   skelWalkTo(target,speed);
 }
+
+/* ===== ТЫК ПО СКЕЛЕТУ ===== */
+const POKE_LINES=[
+  ['Ты чё меня тыкаешь, бля?','Руки убрал, я тебе не игрушка','Ещё раз ткнёшь — прокляну','Ты чё, сучка, руки распустила?','Хватит тыкать, я тебе не кнопка','Я тебе не питомец, бля!','Ебну тебя, если ещё раз ткнёшь','Тыкает она. Иди учись лучше'],
+  ['Слышь, я не резиновый, бля!','Хватит, сука, я тебе не тренажёр!','Ещё раз — и я тебя укушу, бля','Ты меня заебала уже, если честно','Я тебе не смайлик, чтобы тыкать','Убери палец, я предупредил','Ты чё, бля, это мои кости!'],
+  ['Я тебя, блядь, запомнил!','Ты охуела, сучка? Прекрати!','Слышь, я жаловаться буду!','Всё, ты попала, блядь!','Я тебя прокляну, сука, реально','Хватит, я серьёзно начинаю злиться','Ты не умеешь обращаться с культовыми личностями!'],
+  ['ВСЁ, ПИЗДЕЦ, Я УХОЖУ В ЗАБВЕНИЕ!','ТЫ МЕНЯ ДОСТАЛА, БЛЯДЬ!','ОБИДЕЛСЯ, СУЧКА! УХОЖУ!','ВСЁ, Я НЕ РАЗГОВАРИВАЮ С ТОБОЙ!','ПРОКЛЯТИЕ НА ТВОЮ СЕМЬЮ, БЛЯДЬ!','УХОЖУ, И НЕ ЗОВИ МЕНЯ!']
+];
+function pokeSkeleton(){
+  if(actorEl.classList.contains('offended'))return;
+  skelState.pokeCount++;
+  clearTimeout(skelState.pokeResetTimer);
+  skelState.pokeResetTimer=setTimeout(()=>{skelState.pokeCount=0;},5000);
+  const stage=Math.min(Math.floor((skelState.pokeCount-1)/2),POKE_LINES.length-1);
+  const pool=POKE_LINES[stage];
+  skelSay(pool[Math.floor(Math.random()*pool.length)],2600);
+  if(stage>=3){
+    actorEl.classList.add('angry');
+    skelStop();
+    setTimeout(()=>{
+      actorEl.classList.remove('angry');
+      actorEl.classList.add('offended');
+      const b=skelBounds();
+      skelSetX(b.min,false);
+      skelState.pokeCount=0;
+      clearTimeout(skelState.offendedTimer);
+      skelState.offendedTimer=setTimeout(()=>{
+        actorEl.classList.remove('offended');
+        skelSay('Ладно, я вернулся. Но ты меня не трогай больше, бля.',3500);
+      },18000);
+    },900);
+  }
+}
+actorEl.addEventListener('click',pokeSkeleton);
+
+/* ===== РЕАКЦИИ НА ДЕЙСТВИЯ ===== */
 function skelReact(kind,sub){
-  if(kind==='tab'&&tab==='mocks'){
-    skelSay(mockRoastLine(),4200);
-    if(skelState.mode!=='run'){const b=skelBounds();skelWalkTo(Math.floor(Math.random()*(b.max-b.min)+b.min),'run');}
+  if(kind==='tab'){
+    const tabLines={
+      dash:['О, вернулась. Ну чё, учиться будем или опять?','Дашборд. Цифры смотреть любишь, а учиться — нет?','Дашборд, бля. Тут твои нули и стрик, смотри.'],
+      'Русский':['Русский. Запятые сами себя не поставят, бля.','Русский, сука. Сочинение само себя не напишет.','О, русик. Ну давай, хуярь запятые.'],
+      'Английский':['English. Ты знаешь Present Perfect? Нет? Ну тогда садись.','Инглиш, бля. Вокабуляр сам в голову не залезет.','Английский. Опять аудирование проебёшь? Соберись.'],
+      'Общество':['Общество. Конституцию читала? Нет? Пиздец.','Общество, бля. Термины сами себя не выучат.','О, общество. Экономика, политика, право — хуярь.'],
+      mocks:[],
+      progress:['Прогресс смотреть — не мешки ворочать. Хотя приятно, да.','О, прогресс. Любишь смотреть, как растёшь?','Прогресс, бля. Смотри, не заплачь от счастья.'],
+      goals:['Цели ставишь, а достигать кто будет?','Цели, бля. Ставить — не делать.','О, цели. Ну давай, покажи, что не просто так.'],
+      wrapped:['Wrapped? Любишь себя хвалить, да? Ну давай, посмотрим.','О, wrapped. Сейчас узнаем, какая ты на этой неделе.','Wrapped, бля. Только не плачь, если там ноль.'],
+      settings:['Настройки. Нарядить меня хочешь? Ну давай, бля.','Настройки, сучка. Что-то менять будешь?','О, настройки. Меня опять переодевать?'][
+      settings:['Настройки. Нарядить меня хочешь? Ну давай, бля.','Настройки, сучка. Что-то менять будешь?','О, настройки. Меня опять переодевать?']
+    };
+    if(tab==='mocks'){skelSay(mockRoastLine(),4200);}
+    else{
+      const pool=tabLines[tab]||['Ок, переключились. Хуярь давай!'];
+      skelSay(pool[Math.floor(Math.random()*pool.length)],3000);
+    }
+    if(skelState.mode!=='run'&&!actorEl.classList.contains('offended')){const b=skelBounds();skelWalkTo(Math.floor(Math.random()*(b.max-b.min)+b.min),'run');}
     return;
   }
   const lines={
@@ -562,30 +622,52 @@ function skelReact(kind,sub){
     mock:['Пробник! Смотрим динамику!','Охуеть, пробник записан. Не дрейфь!','Пробник есть. Теперь разбор, бля!'],
     task:['Задача. Сделай, сука!','Плюс задача. Не забудь галочку!','Записал. Хуярь!'],
     goal:['Цель! Крутая, бля!','Охуеть, цель поставлена. Вперёд!','Цель есть. Теперь достигни, сучка!'],
-    ach:['Ачивка! Ты крута, бля!','Охуеть, ачивка. Так держать!','Ачивка. Я тобой горжусь, сучка!'],
-    tab:['Новая вкладка, погнали!','Ок, переключились. Хуярь давай!','Погнали, бля!']
+    ach:['Ачивка! Ты крута, бля!','Охуеть, ачивка. Так держать!','Ачивка. Я тобой горжусь, сучка!']
   };
   const pool=lines[kind]||['Ну давай, хуярь!'];
   skelSay(pool[Math.floor(Math.random()*pool.length)],3000);
-  if(skelState.mode!=='run'){const b=skelBounds();skelWalkTo(Math.floor(Math.random()*(b.max-b.min)+b.min),'run');}
+  if(skelState.mode!=='run'&&!actorEl.classList.contains('offended')){const b=skelBounds();skelWalkTo(Math.floor(Math.random()*(b.max-b.min)+b.min),'run');}
 }
+
 function mockRoastLine(){
   if(!state.mocks.length)return 'Пробников нет? Как ты собираешься сдавать, бля?';
   const last=state.mocks.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
   const sc=last.score, sub=last.subject;
-  if(sc<30)return [`${sc} баллов по ${sub}? Ты хочешь в ПТУ, блядь?`,'Пиздец, '+sc+'. Хуярь давай, ебать!'][Math.floor(Math.random()*2)];
-  if(sc<50)return [`${sc} по ${sub}... хуёво, бля. Соберись!`,'Пиздец, '+sc+'. Ты серьёзно?'][Math.floor(Math.random()*2)];
-  if(sc<70)return [`${sc} — средненько, бля. Могла лучше.`,'${sc} по ${sub}... не охуенно, но и не хуёво.'][Math.floor(Math.random()*2)];
-  if(sc<85)return [`${sc} по ${sub} — охуенно! Так держать, сучка!`,'Норм, '+sc+'. Продолжай в том же духе!'][Math.floor(Math.random()*2)];
-  return [`${sc}?! Ты ебаная машина, бля!`,'Охуеть, '+sc+' по '+sub+'! Красавица!'][Math.floor(Math.random()*2)];
+  const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+  if(sc<30)return pick([
+    `${sc} баллов по ${sub}? Ты хочешь в ПТУ, блядь?`,
+    `Пиздец, ${sc} по ${sub}. Хуярь давай, ебать!`,
+    `${sc} по ${sub}?! Это вообще как, бля?`
+  ]);
+  if(sc<50)return pick([
+    `${sc} по ${sub}... хуёво, бля. Соберись!`,
+    `Пиздец, ${sc} по ${sub}. Ты серьёзно?`,
+    `${sc} по ${sub} — это не результат, это приговор, бля.`
+  ]);
+  if(sc<70)return pick([
+    `${sc} по ${sub} — средненько, бля. Могла лучше.`,
+    `${sc} по ${sub}... не охуенно, но и не хуёво.`,
+    `${sc} по ${sub}. Ну такое, бля. Работай ещё.`
+  ]);
+  if(sc<85)return pick([
+    `${sc} по ${sub} — охуенно! Так держать, сучка!`,
+    `Норм, ${sc} по ${sub}. Продолжай в том же духе!`,
+    `${sc} по ${sub} — уже красавица, бля! Дожимай!`
+  ]);
+  return pick([
+    `${sc} по ${sub}?! Ты ебаная машина, бля!`,
+    `Охуеть, ${sc} по ${sub}! Красавица!`,
+    `${sc} по ${sub} — это пиздец как круто, сучка!`
+  ]);
 }
+
 function skelInit(){
   const b=skelBounds();
   skelSetX(Math.floor(Math.random()*(b.max-b.min)+b.min),false);
   applyMascotToBody();
   setInterval(()=>{if(!skelState.timer)skelRoam()},5000);
   setInterval(()=>{
-    if(skelState.mode==='run')return;
+    if(skelState.mode==='run'||actorEl.classList.contains('offended'))return;
     if(Math.random()<0.5){
       const tabForLine=['Русский','Английский','Общество','mocks'].includes(tab)?tab:'dash';
       skelSay(skelLine(tabForLine),3000);
