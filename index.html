@@ -101,8 +101,6 @@ details[open] summary::before{content:'▾ '}
 .hint-card{background:linear-gradient(135deg,#2a1f5c,#3b2f7a);border:1px solid #4a3d99;border-radius:16px;padding:14px;margin-top:12px}
 .hint-card b{color:#a78bfa}
 .hint-card .tip{margin-top:6px;font-size:13px;color:#c4cad8}
-
-/* ===== СКЕЛЕТ ===== */
 #skeleton-stage{position:fixed;left:0;right:0;bottom:0;height:220px;pointer-events:none;z-index:50;overflow:visible}
 #skeleton-actor{position:absolute;bottom:0;left:0;width:140px;height:224px;will-change:transform;transition:transform .6s ease;transform-origin:bottom center;pointer-events:auto;cursor:pointer}
 #skeleton-actor svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 14px #7c5cff55)}
@@ -118,6 +116,7 @@ details[open] summary::before{content:'▾ '}
 @keyframes leg-r-walk{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
 @keyframes head-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @keyframes eye-glow{0%,100%{opacity:.4}50%{opacity:.8}}
+@keyframes angry-shake{0%,100%{transform:translateX(0) rotate(-2deg)}50%{transform:translateX(3px) rotate(2deg)}}
 #skeleton-actor.walking .skel-arm-l{animation:arm-l-walk .5s infinite}
 #skeleton-actor.walking .skel-arm-r{animation:arm-r-walk .5s infinite}
 #skeleton-actor.walking .skel-leg-l{animation:leg-l-walk .5s infinite}
@@ -133,7 +132,6 @@ details[open] summary::before{content:'▾ '}
 #skeleton-actor.idle .skel-head{animation:head-bob 3s infinite}
 #skeleton-actor .skel-eye-glow{animation:eye-glow 2s infinite}
 #skeleton-actor.angry{animation:angry-shake .12s infinite}
-@keyframes angry-shake{0%,100%{transform:translateX(var(--tx,0)) rotate(-2deg)}50%{transform:translateX(calc(var(--tx,0) + 3px)) rotate(2deg)}}
 #skeleton-actor.angry .skel-eye-glow{fill:#ff3333 !important;opacity:1 !important}
 #skeleton-actor.angry svg{filter:drop-shadow(0 0 22px #ff3333aa)}
 #skeleton-actor.offended{opacity:.15;transition:opacity .5s}
@@ -251,30 +249,21 @@ const DEFAULT_TOPICS={
   'Общество':['Человек и общество','Экономика','Социология','Политика','Право','Духовная сфера']
 };
 const EXAM_STRUCTURE={
-  'Русский':{
-    maxScore:50,
-    sections:[
-      {name:'Часть 1 (краткий ответ)',from:1,to:26},
-      {name:'Часть 2 (сочинение)',from:27,to:27}
-    ]
-  },
-  'Английский':{
-    maxScore:100,
-    sections:[
-      {name:'Аудирование',from:1,to:9,maxPoints:14},
-      {name:'Чтение',from:10,to:18,maxPoints:14},
-      {name:'Грамматика и лексика',from:19,to:36,maxPoints:18},
-      {name:'Письменная часть',from:37,to:38,maxPoints:20},
-      {name:'Устная часть',from:39,to:42,maxPoints:20}
-    ]
-  },
-  'Общество':{
-    maxScore:58,
-    sections:[
-      {name:'Часть 1 (краткий ответ)',from:1,to:16,maxPoints:28},
-      {name:'Часть 2 (развёрнутый ответ)',from:17,to:25,maxPoints:30}
-    ]
-  }
+  'Русский':{maxScore:50,sections:[
+    {name:'Часть 1 (краткий ответ)',from:1,to:26},
+    {name:'Часть 2 (сочинение)',from:27,to:27}
+  ]},
+  'Английский':{maxScore:100,sections:[
+    {name:'Аудирование',from:1,to:9,maxPoints:14},
+    {name:'Чтение',from:10,to:18,maxPoints:14},
+    {name:'Грамматика и лексика',from:19,to:36,maxPoints:18},
+    {name:'Письменная часть',from:37,to:38,maxPoints:20},
+    {name:'Устная часть',from:39,to:42,maxPoints:20}
+  ]},
+  'Общество':{maxScore:58,sections:[
+    {name:'Часть 1 (краткий ответ)',from:1,to:16,maxPoints:28},
+    {name:'Часть 2 (развёрнутый ответ)',from:17,to:25,maxPoints:30}
+  ]}
 };
 const SECTION_TIPS={
   'Английский':{
@@ -351,7 +340,6 @@ function taskNumOptions(sub){
   }).join('');
 }
 function moodEmoji(id){const m=MOODS.find(x=>x.id===id);return m?m.emoji:''}
-
 function streakOf(s,sub){
   const days=new Set(s.sessions.filter(x=>x.minutes>0&&(!sub||x.subject===sub)).map(x=>x.date));
   let cur=todayStr();if(!days.has(cur))cur=addDays(cur,-1);
@@ -360,7 +348,6 @@ function streakOf(s,sub){
 function sumMin(s,sub){return s.sessions.filter(x=>!sub||x.subject===sub).reduce((a,x)=>a+x.minutes,0)}
 function calcXP(){return sumMin(state)+state.tasks.filter(t=>t.done).length*5+state.mistakes.reduce((a,m)=>a+((m.history||[]).length),0)*10+state.mocks.length*50}
 function levelInfo(xp){let lvl=1,need=100,cur=xp;while(cur>=need){cur-=need;lvl++;need+=50}return{lvl,cur,need}}
-
 const ACH=[
   {id:'s1',name:'Первый шаг',desc:'Первая сессия',icon:'👟',check:s=>s.sessions.length>=1},
   {id:'st3',name:'На волне',desc:'3 дня стрик',icon:'🔥',check:s=>streakOf(s)>=3},
@@ -379,7 +366,6 @@ const ACH=[
   {id:'g1',name:'Цель достигнута',desc:'Закрыть цель',icon:'🏅',check:s=>s.goals.some(g=>g.current>=g.target)}
 ];
 function checkAchievements(){const n=[];ACH.forEach(a=>{if(!state.unlocked[a.id]&&a.check(state)){state.unlocked[a.id]=true;n.push(a)}});if(n.length)save();return n}
-
 function review(id,ok){
   const m=state.mistakes.find(x=>x.id===id);if(!m)return;
   m.history=m.history||[];m.history.push({date:todayStr(),result:ok?'ok':'fail'});
@@ -392,7 +378,6 @@ function mockDelta(m){const same=state.mocks.filter(x=>x.subject===m.subject&&x.
 function predict(sub){const a=mockSeries(sub);if(!a.length)return null;const last=a[a.length-1].score;if(a.length===1)return last;const d=[];for(let i=1;i<a.length;i++)d.push(a[i].score-a[i-1].score);const avg=d.reduce((x,y)=>x+y,0)/d.length;return Math.max(0,Math.min(100,Math.round(last+avg*0.7)))}
 function sparkline(vals,w=200,h=54){if(!vals.length)return '';const pts=vals.map((v,i)=>{const x=vals.length===1?w/2:(i/(vals.length-1))*(w-16)+8;const y=h-8-(v/100)*(h-16);return[x,y]});const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><line x1="8" y1="${h-8}" x2="${w-8}" y2="${h-8}" stroke="#242a36"/><path d="${d}" fill="none" stroke="#7c5cff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="#a78bfa"/>`).join('')}</svg>`}
 function weekMinutes(offset){const end=addDays(todayStr(),-7*offset);const start=addDays(end,-6);return state.sessions.filter(s=>s.date>=start&&s.date<=end).reduce((a,s)=>a+s.minutes,0)}
-
 function sectionOf(sub,num){const st=EXAM_STRUCTURE[sub];if(!st)return null;return st.sections.find(s=>num>=s.from&&num<=s.to)||null}
 function weakTasksBySub(sub){
   const c={};
@@ -434,7 +419,6 @@ function applyMascotToBody(){
   const neck=actor.querySelector('.skel-neck');
   const eyes=actor.querySelector('.skel-eyes');
   const earring=actor.querySelector('.skel-earring');
-
   let h='';
   if(m.hat==='top-hat'){
     h=`<rect x="66" y="6" width="68" height="6" fill="#0e1014" rx="1"/>
@@ -461,7 +445,6 @@ function applyMascotToBody(){
        <path d="M95 3 Q100 5 105 3" stroke="#000" fill="none" stroke-width="1"/>`;
   }
   hat.innerHTML=h;
-
   let mo='';
   if(m.mouth==='cigar'){
     mo=`<rect x="110" y="74" width="26" height="6" fill="#8b4513" rx="1"/>
@@ -479,7 +462,6 @@ function applyMascotToBody(){
         <circle cx="145" cy="64" r="3" fill="#4ade8030"/>`;
   }
   mouth.innerHTML=mo;
-
   let ne='';
   if(m.neck==='chain'){
     ne=`<path d="M84 86 Q100 102 116 86" fill="none" stroke="#fbbf24" stroke-width="3"/>
@@ -490,7 +472,6 @@ function applyMascotToBody(){
         <rect x="94" y="104" width="12" height="12" fill="#fbbf24" rx="2"/>`;
   }
   neck.innerHTML=ne;
-
   let ey='';
   if(m.eyes==='sunglasses'){
     ey=`<rect x="72" y="34" width="30" height="16" rx="2" fill="#0e1014" stroke="#333"/>
@@ -502,16 +483,14 @@ function applyMascotToBody(){
         <line x1="86" y1="36" x2="70" y2="30" stroke="#0e1014" stroke-width="2"/>`;
   }
   eyes.innerHTML=ey;
-
   earring.innerHTML=m.earring?`<circle cx="132" cy="60" r="4" fill="#fbbf24"/>`:'';
 }
 
 const actorEl=document.getElementById('skeleton-actor');
 const bubbleEl=document.getElementById('skeleton-bubble');
 let skelState={x:40,dir:1,mode:'idle',target:null,timer:null,talkTimer:null,pokeCount:0,pokeResetTimer:null,offendedTimer:null};
-
 function skelBounds(){const w=document.getElementById('skeleton-stage').clientWidth;const aw=actorEl.offsetWidth||140;return{min:8,max:Math.max(8,w-aw-8)}}
-function skelSetX(x,flip){skelState.x=x;actorEl.style.setProperty('--tx',x+'px');actorEl.style.transform=`translateX(${x}px) scaleX(${flip?-1:1})`}
+function skelSetX(x,flip){skelState.x=x;actorEl.style.transform=`translateX(${x}px) scaleX(${flip?-1:1})`}
 function skelWalkTo(target,speed){
   skelState.target=target;
   skelState.mode=speed==='run'?'run':'walk';
@@ -593,40 +572,39 @@ function pokeSkeleton(){
 }
 actorEl.addEventListener('click',pokeSkeleton);
 
-/* ===== РЕАКЦИИ НА ДЕЙСТВИЯ ===== */
-function skelReact(kind,sub){
+/* ===== РЕАКЦИИ ===== */
+const TAB_LINES={
+  dash:['О, вернулась. Ну чё, учиться будем или опять?','Дашборд. Цифры смотреть любишь, а учиться — нет?','Дашборд, бля. Тут твои нули и стрик, смотри.'],
+  'Русский':['Русский. Запятые сами себя не поставят, бля.','Русский, сука. Сочинение само себя не напишет.','О, русик. Ну давай, хуярь запятые.'],
+  'Английский':['English. Ты знаешь Present Perfect? Нет? Ну тогда садись.','Инглиш, бля. Вокабуляр сам в голову не залезет.','Английский. Опять аудирование проебёшь? Соберись.'],
+  'Общество':['Общество. Конституцию читала? Нет? Пиздец.','Общество, бля. Термины сами себя не выучат.','О, общество. Экономика, политика, право — хуярь.'],
+  mocks:[],
+  progress:['Прогресс смотреть — не мешки ворочать. Хотя приятно, да.','О, прогресс. Любишь смотреть, как растёшь?','Прогресс, бля. Смотри, не заплачь от счастья.'],
+  goals:['Цели ставишь, а достигать кто будет?','Цели, бля. Ставить — не делать.','О, цели. Ну давай, покажи, что не просто так.'],
+  wrapped:['Wrapped? Любишь себя хвалить, да? Ну давай, посмотрим.','О, wrapped. Сейчас узнаем, какая ты на этой неделе.','Wrapped, бля. Только не плачь, если там ноль.'],
+  settings:['Настройки. Нарядить меня хочешь? Ну давай, бля.','Настройки, сучка. Что-то менять будешь?','О, настройки. Меня опять переодевать?']
+};
+function skelReact(kind){
+  if(actorEl.classList.contains('offended'))return;
   if(kind==='tab'){
-    const tabLines={
-      dash:['О, вернулась. Ну чё, учиться будем или опять?','Дашборд. Цифры смотреть любишь, а учиться — нет?','Дашборд, бля. Тут твои нули и стрик, смотри.'],
-      'Русский':['Русский. Запятые сами себя не поставят, бля.','Русский, сука. Сочинение само себя не напишет.','О, русик. Ну давай, хуярь запятые.'],
-      'Английский':['English. Ты знаешь Present Perfect? Нет? Ну тогда садись.','Инглиш, бля. Вокабуляр сам в голову не залезет.','Английский. Опять аудирование проебёшь? Соберись.'],
-      'Общество':['Общество. Конституцию читала? Нет? Пиздец.','Общество, бля. Термины сами себя не выучат.','О, общество. Экономика, политика, право — хуярь.'],
-      mocks:[],
-      progress:['Прогресс смотреть — не мешки ворочать. Хотя приятно, да.','О, прогресс. Любишь смотреть, как растёшь?','Прогресс, бля. Смотри, не заплачь от счастья.'],
-      goals:['Цели ставишь, а достигать кто будет?','Цели, бля. Ставить — не делать.','О, цели. Ну давай, покажи, что не просто так.'],
-      wrapped:['Wrapped? Любишь себя хвалить, да? Ну давай, посмотрим.','О, wrapped. Сейчас узнаем, какая ты на этой неделе.','Wrapped, бля. Только не плачь, если там ноль.'],
-      settings:['Настройки. Нарядить меня хочешь? Ну давай, бля.','Настройки, сучка. Что-то менять будешь?','О, настройки. Меня опять переодевать?'][
-      settings:['Настройки. Нарядить меня хочешь? Ну давай, бля.','Настройки, сучка. Что-то менять будешь?','О, настройки. Меня опять переодевать?']
-    };
     if(tab==='mocks'){skelSay(mockRoastLine(),4200);}
     else{
-      const pool=tabLines[tab]||['Ок, переключились. Хуярь давай!'];
+      const pool=TAB_LINES[tab]||['Ок, переключились. Хуярь давай!'];
       skelSay(pool[Math.floor(Math.random()*pool.length)],3000);
     }
-    if(skelState.mode!=='run'&&!actorEl.classList.contains('offended')){const b=skelBounds();skelWalkTo(Math.floor(Math.random()*(b.max-b.min)+b.min),'run');}
-    return;
+  } else {
+    const lines={
+      session:['О, записала! Молодец, бля!','Ебать, продуктивно! Продолжай!','Записал. Я слежу за тобой, сучка!'],
+      mistake:['Ошибка в копилку. Разберём!','Записал. Скоро повторим, бля!','Пиздец, ошибка. Но не в последний раз!'],
+      mock:['Пробник! Смотрим динамику!','Охуеть, пробник записан. Не дрейфь!','Пробник есть. Теперь разбор, бля!'],
+      task:['Задача. Сделай, сука!','Плюс задача. Не забудь галочку!','Записал. Хуярь!'],
+      goal:['Цель! Крутая, бля!','Охуеть, цель поставлена. Вперёд!','Цель есть. Теперь достигни, сучка!'],
+      ach:['Ачивка! Ты крута, бля!','Охуеть, ачивка. Так держать!','Ачивка. Я тобой горжусь, сучка!']
+    };
+    const pool=lines[kind]||['Ну давай, хуярь!'];
+    skelSay(pool[Math.floor(Math.random()*pool.length)],3000);
   }
-  const lines={
-    session:['О, записала! Молодец, бля!','Ебать, продуктивно! Продолжай!','Записал. Я слежу за тобой, сучка!'],
-    mistake:['Ошибка в копилку. Разберём!','Записал. Скоро повторим, бля!','Пиздец, ошибка. Но не в последний раз!'],
-    mock:['Пробник! Смотрим динамику!','Охуеть, пробник записан. Не дрейфь!','Пробник есть. Теперь разбор, бля!'],
-    task:['Задача. Сделай, сука!','Плюс задача. Не забудь галочку!','Записал. Хуярь!'],
-    goal:['Цель! Крутая, бля!','Охуеть, цель поставлена. Вперёд!','Цель есть. Теперь достигни, сучка!'],
-    ach:['Ачивка! Ты крута, бля!','Охуеть, ачивка. Так держать!','Ачивка. Я тобой горжусь, сучка!']
-  };
-  const pool=lines[kind]||['Ну давай, хуярь!'];
-  skelSay(pool[Math.floor(Math.random()*pool.length)],3000);
-  if(skelState.mode!=='run'&&!actorEl.classList.contains('offended')){const b=skelBounds();skelWalkTo(Math.floor(Math.random()*(b.max-b.min)+b.min),'run');}
+  if(skelState.mode!=='run'){const b=skelBounds();skelWalkTo(Math.floor(Math.random()*(b.max-b.min)+b.min),'run');}
 }
 
 function mockRoastLine(){
@@ -659,20 +637,6 @@ function mockRoastLine(){
     `Охуеть, ${sc} по ${sub}! Красавица!`,
     `${sc} по ${sub} — это пиздец как круто, сучка!`
   ]);
-}
-
-function skelInit(){
-  const b=skelBounds();
-  skelSetX(Math.floor(Math.random()*(b.max-b.min)+b.min),false);
-  applyMascotToBody();
-  setInterval(()=>{if(!skelState.timer)skelRoam()},5000);
-  setInterval(()=>{
-    if(skelState.mode==='run'||actorEl.classList.contains('offended'))return;
-    if(Math.random()<0.5){
-      const tabForLine=['Русский','Английский','Общество','mocks'].includes(tab)?tab:'dash';
-      skelSay(skelLine(tabForLine),3000);
-    }
-  },20000);
 }
 
 const SKEL={
@@ -734,6 +698,19 @@ function skelLine(tabName){
   let line=pool[Math.floor(Math.random()*pool.length)];
   if(ctx.n)line=line.replace(/\{n\}/g,ctx.n);
   return line;
+}
+function skelInit(){
+  const b=skelBounds();
+  skelSetX(Math.floor(Math.random()*(b.max-b.min)+b.min),false);
+  applyMascotToBody();
+  setInterval(()=>{if(!skelState.timer)skelRoam()},5000);
+  setInterval(()=>{
+    if(skelState.mode==='run'||actorEl.classList.contains('offended'))return;
+    if(Math.random()<0.5){
+      const tabForLine=['Русский','Английский','Общество','mocks'].includes(tab)?tab:'dash';
+      skelSay(skelLine(tabForLine),3000);
+    }
+  },20000);
 }
 
 /* ===== РЕНДЕРЫ ===== */
@@ -1055,7 +1032,6 @@ function render(){
   applyMascotToBody();
   if(newly.length){setTimeout(()=>{confetti();newly.forEach(a=>{toast('🏆 Ачивка: '+a.name+' '+a.icon);skelReact('ach')})},120)}
 }
-
 function confetti(){const c=document.createElement('div');c.className='confetti-layer';document.body.appendChild(c);const colors=['#7c5cff','#ff6b9d','#4ade80','#facc15','#38bdf8','#fb923c'];for(let i=0;i<44;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.background=colors[Math.floor(Math.random()*colors.length)];p.style.animationDelay=(Math.random()*0.3)+'s';p.style.animationDuration=(0.9+Math.random()*0.7)+'s';p.style.transform='rotate('+Math.random()*360+'deg)';c.appendChild(p)}setTimeout(()=>c.remove(),1900)}
 function toast(msg){const t=document.createElement('div');t.className='toast';t.innerHTML=msg;document.body.appendChild(t);setTimeout(()=>t.classList.add('show'),10);setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),300)},2600)}
 
@@ -1134,7 +1110,6 @@ app.addEventListener('click',e=>{
     else toast('Не получилось 😢');
   }
 });
-
 app.addEventListener('change',e=>{
   if(e.target.name==='taskNum'&&e.target.closest('form[data-form="mistake"]')){
     const form=e.target.closest('form');
@@ -1161,7 +1136,6 @@ app.addEventListener('change',e=>{
     reader.readAsText(file);
   }
 });
-
 app.addEventListener('submit',e=>{
   const f=e.target.closest('form[data-form]');if(!f)return;
   e.preventDefault();
@@ -1198,7 +1172,6 @@ app.addEventListener('submit',e=>{
   else if(type==='goal'){const tg=parseInt(d.target,10);if(!d.title.trim()||!tg)return;state.goals.push({id:uid(),title:d.title.trim(),target:tg,current:0,unit:d.unit||'',deadline:d.deadline||''});skelReact('goal')}
   save();render();
 });
-
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tab;render();skelReact('tab')}));
 setupNotifTimer();
 render();
